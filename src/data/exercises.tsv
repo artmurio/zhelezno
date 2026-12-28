@@ -1,0 +1,674 @@
+barbell-squat	Приседания со штангой	kg	5
+barbell-box-squats	Приседания на ящик	kg	5
+front-squat	Фронтальные приседания	kg	5
+smith-machine-squat	Приседания в Смите	kg	5
+bodyweight-squat	Приседания без веса	reps
+dumbbell-goblet-squat	Кубковые приседания с гантелью	kg	2
+kettlebell-goblet-squat	Кубковые приседания с гирей	kg	4
+dumbbell-squat	Приседания с гантелями	kg	2	2
+machine-hack-squat	Гакк-приседания	kg	5
+machine-leg-press	Жим ногами	kg	10
+machine-horizontal-leg-press	Жим ногами сидя	kg	5
+barbell-split-squat	Сплит-приседания со штангой	kg	5
+dumbbell-bulgarian-split-squat	Болгарские приседания с гантелями	kg	2	2
+bulgarian-split-squat	Болгарские приседания без веса	reps
+forward-lunge	Выпады вперёд без веса	reps
+bodyweight-reverse-lunge	Обратные выпады без веса	reps
+dumbbell-reverse-lunge	Обратные выпады с гантелями	kg	2	2
+dumbbell-walking-lunges	Выпады в ходьбе с гантелями	kg	2	2
+barbell-reverse-lunge	Обратные выпады со штангой	kg	5
+machine-leg-extension	Разгибания ног	kg	5
+lying-leg-curl	Сгибания ног лёжа	kg	5
+seated-leg-curl	Сгибания ног сидя	kg	5
+nordic-hamstring-curl	Нордические сгибания	reps
+barbell-deadlift	Становая тяга	kg	5
+sumo-deadlift	Становая тяга сумо	kg	5
+trap-bar-deadlift	Становая тяга с трэп-грифом	kg	5
+barbell-romanian-deadlift	Румынская тяга	kg	5
+dumbbell-stiff-leg-deadlift	Румынская тяга с гантелями	kg	2	2
+kettlebell-romanian-deadlift	Румынская тяга с гирей	kg	4
+barbell-hip-thrust	Ягодичный мост со штангой	kg	5
+machine-hip-thrust	Ягодичный мост в тренажёре	kg	5
+glute-bridge	Ягодичный мост без веса	reps
+single-leg-glute-bridge	Ягодичный мост на одной ноге	reps
+back-extension	Гиперэкстензия	reps
+machine-back-extension	Разгибания спины в тренажёре	kg	5
+standing-calf-raise-machine	Подъёмы на носки стоя	kg	5
+machine-seated-calf-raise	Подъёмы на носки сидя	kg	5
+calf-press	Жим носками в тренажёре	kg	10
+dumbbell-single-leg-calf-raise	Подъём на носок с гантелью	kg	2
+single-leg-standing-calf-raise	Подъём на носок без веса	reps
+tibialis-raise	Подъёмы носков у стены	reps
+barbell-bench-press	Жим лёжа	kg	2.5
+barbell-close-grip-bench-press	Жим лёжа узким хватом	kg	2.5
+barbell-incline-bench-press	Жим штанги на наклонной	kg	2.5
+smith-machine-bench-press	Жим лёжа в Смите	kg	2.5
+smith-machine-incline-bench-press	Жим на наклонной в Смите	kg	2.5
+dumbbell-bench-press	Жим гантелей лёжа	kg	2	2
+dumbbell-incline-bench-press	Жим гантелей на наклонной	kg	2	2
+floor-press	Жим гантелей с пола	kg	2	2
+machine-chest-press	Жим от груди в тренажёре	kg	5
+incline-machine-chest-press	Жим на верх груди в тренажёре	kg	5
+dumbbell-chest-fly	Разводка гантелей лёжа	kg	1	2
+dumbbell-incline-chest-fly	Разводка гантелей на наклонной	kg	1	2
+machine-pec-fly	Сведение рук в тренажёре «бабочка»	kg	5
+cable-pec-fly	Сведение рук на блоках	kg	2.5	2
+cable-high-to-low-fly	Сведение рук сверху вниз	kg	2.5	2
+cable-low-to-high-fly	Сведение рук снизу вверх	kg	2.5	2
+push-up	Отжимания	reps
+bodyweight-knee-push-ups	Отжимания с колен	reps
+incline-push-up	Отжимания от скамьи	reps
+diamond-push-ups	Отжимания узким хватом	reps
+decline-push-up	Отжимания, ноги на скамье	reps
+parallel-bar-dips	Отжимания на брусьях	reps
+bench-dips	Обратные отжимания от скамьи	reps
+machine-dips	Отжимания на брусьях в тренажёре	kg	5
+barbell-overhead-press	Жим штанги стоя	kg	2.5
+seated-barbell-military-press	Жим штанги сидя	kg	2.5
+standing-dumbbell-overhead-press	Жим гантелей стоя	kg	2	2
+dumbbell-seated-overhead-press	Жим гантелей сидя	kg	2	2
+arnold-press	Жим Арнольда	kg	2	2
+selectorized-overhead-press-machine	Жим на плечи в тренажёре	kg	5
+landmine-press	Жим штанги в упоре	kg	2.5
+pike-push-up	Отжимания уголком	reps
+dumbbell-lateral-raise	Махи гантелями в стороны	kg	1	2
+dumbbell-seated-lateral-raises	Махи в стороны сидя	kg	1	2
+cable-low-single-arm-lateral-raise	Мах в сторону на блоке	kg	2.5
+machine-lateral-raise	Махи в стороны в тренажёре	kg	5
+dumbbell-front-raise	Подъёмы гантелей перед собой	kg	1	2
+dumbbell-rear-delt-fly	Махи гантелями в наклоне	kg	1	2
+cable-crossover-rear-delt-fly	Разведение рук на блоках на заднюю дельту	kg	2.5	2
+cable-rope-face-pulls	Тяга каната к лицу	kg	2.5
+band-high-face-pull	Тяга резинки к лицу	reps
+barbell-upright-row	Тяга штанги к подбородку	kg	2.5
+barbell-shrug	Шраги со штангой	kg	5
+dumbbell-shrug	Шраги с гантелями	kg	2	2
+pull-ups	Подтягивания	reps
+neutral-grip-pull-up	Подтягивания нейтральным хватом	reps
+band-assisted-pull-up	Подтягивания с резинкой	reps
+machine-assisted-pull-up	Подтягивания в гравитроне	reps
+inverted-row	Австралийские подтягивания	reps
+lat-pulldown	Тяга верхнего блока	kg	2.5
+neutral-grip-lat-pulldown	Тяга верхнего блока нейтральным хватом	kg	2.5
+single-arm-lat-pulldown	Тяга верхнего блока одной рукой	kg	2.5
+straight-arm-lat-pulldown	Пуловер на блоке	kg	2.5
+barbell-bent-over-row	Тяга штанги в наклоне	kg	2.5
+pendlay-row	Тяга Пендли	kg	2.5
+landmine-t-bar-rows	Тяга Т-грифа	kg	5
+chest-supported-t-bar-row	Тяга Т-грифа с упором	kg	5
+dumbbell-single-arm-row	Тяга гантели одной рукой	kg	2
+dumbbell-row-bilateral	Тяга гантелей в наклоне	kg	2	2
+chest-supported-dumbbell-row	Тяга гантелей с упором в скамью	kg	2	2
+kettlebell-single-arm-row	Тяга гири одной рукой	kg	4
+machine-seated-cable-row	Тяга нижнего блока сидя	kg	2.5
+machine-neutral-row	Тяга к поясу в тренажёре	kg	5
+band-row	Тяга резинки к поясу	reps
+barbell-curl	Подъём штанги на бицепс	kg	2.5
+ez-bar-preacher-curl	Сгибания на скамье Скотта	kg	2.5
+machine-preacher-curl	Сгибания на бицепс в тренажёре	kg	2.5
+dumbbell-curl	Подъём гантелей на бицепс	kg	1	2
+seated-dumbbell-curl	Подъём гантелей на бицепс сидя	kg	1	2
+dumbbell-incline-curl	Подъём гантелей на бицепс на наклонной	kg	1	2
+dumbbell-hammer-curl	Молотковые сгибания	kg	1	2
+dumbbell-concentration-curl	Концентрированные сгибания	kg	1
+cable-bar-curl	Сгибания на бицепс на блоке	kg	2.5
+cable-rope-hammer-curl	Молотковые сгибания с канатом	kg	2.5
+cable-rope-pushdown	Разгибания на трицепс с канатом	kg	2.5
+cable-bar-pushdown	Разгибания на трицепс на блоке	kg	2.5
+cable-rope-overhead-tricep-extension	Разгибания из-за головы на блоке	kg	2.5
+dumbbell-seated-overhead-tricep-extension	Разгибания с гантелью из-за головы	kg	2
+ez-bar-skullcrusher	Французский жим лёжа	kg	2.5
+machine-tricep-extension	Разгибания рук в тренажёре	kg	5
+barbell-wrist-curl	Сгибания запястий	kg	2.5
+crunches	Скручивания	reps
+reverse-crunch	Обратные скручивания	reps
+bicycle-crunches	Скручивания «велосипед»	reps
+kneeling-cable-crunch	Скручивания на блоке	kg	2.5
+machine-crunch	Скручивания в тренажёре	kg	5
+lying-straight-leg-raise	Подъёмы ног лёжа	reps
+hanging-knee-raises	Подъёмы коленей в висе	reps
+hanging-leg-raise	Подъёмы ног в висе	reps
+dead-bug	Мёртвый жук	reps
+bird-dog	Птица-собака	reps
+front-plank-on-elbows	Планка на локтях	sec	5
+hand-plank	Планка на руках	sec	5
+elbow-side-plank	Боковая планка	sec	5
+band-squat	Приседания с резинкой	reps
+band-leg-curl	Сгибания ног с резинкой	reps
+band-good-morning	Наклоны с резинкой на плечах	reps
+band-romanian-deadlift	Румынская тяга с резинкой	reps
+band-pull-through	Протяжка резинки между ног	reps
+band-glute-bridge	Ягодичный мост с резинкой	reps
+banded-clamshell	Раскрытие колен лёжа с резинкой	reps
+band-hip-abduction	Отведение ноги с резинкой	reps
+banded-monster-walk	Шаги в стороны с резинкой	reps
+banded-eccentric-tibialis-raise	Подъёмы носков с резинкой	reps
+band-pullover	Пуловер с резинкой	reps
+band-overhead-press	Жим резинки вверх	reps
+band-lateral-raise	Махи в стороны с резинкой	reps
+band-single-arm-lateral-raise	Мах в сторону с резинкой одной рукой	reps
+band-shrug	Шраги с резинкой	reps
+band-external-rotation	Вращение плеча наружу с резинкой	reps
+band-shoulder-dislocates	Выкруты плеч с резинкой	reps
+band-curl	Сгибания рук с резинкой	reps
+band-tricep-kickbacks	Разгибания рук назад с резинкой	reps
+band-seated-pulldown	Тяга резинки сверху сидя	reps
+band-kneeling-pulldown	Тяга резинки сверху на коленях	reps
+band-wood-chopper	Дровосек с резинкой	reps
+banded-ankle-dorsiflexion-mobilization	Разминка голеностопа с резинкой	reps
+pause-squat	Приседания с паузой	kg	2.5
+barbell-banded-back-squat	Приседания со штангой и резинками	kg	2.5
+barbell-hack-squat	Гакк-приседания со штангой	kg	2.5
+barbell-thruster	Трастеры со штангой	kg	2.5
+zercher-squat	Приседания Зерхера	kg	2.5
+alternating-barbell-forward-lunges	Выпады вперёд со штангой	kg	2.5
+barbell-walking-lunge	Выпады в ходьбе со штангой	kg	2.5
+barbell-bulgarian-split-squat	Болгарские приседания со штангой	kg	2.5
+barbell-step-up-knee-drive	Зашагивания со штангой и подъёмом колена	kg	2.5
+barbell-front-rack-step-up-knee-drive	Зашагивания со штангой на груди	kg	2.5
+single-leg-barbell-squat-low-box	Приседания на одной ноге со штангой	kg	2.5
+barbell-rack-pull	Становая тяга с плинтов	kg	2.5
+snatch-grip-deadlift	Становая тяга рывковым хватом	kg	2.5
+deficit-deadlift	Становая тяга из ямы	kg	2.5
+barbell-stiff-leg-deadlifts	Тяга на прямых ногах со штангой	kg	2.5
+hip-hinge-speed-romanian-deadlift	Быстрая румынская тяга	kg	2.5
+deficit-barbell-romanian-deadlift	Румынская тяга из ямы	kg	2.5
+barbell-spinal-jefferson-curl	Джефферсон-кёрл со штангой	kg	2.5
+good-mornings	Наклоны со штангой на плечах	kg	2.5
+trap-bar-carry	Прогулка фермера с трэп-грифом	sec	5
+barbell-glute-bridge	Ягодичный мост со штангой с пола	kg	2.5
+b-stance-hip-thrust	Ягодичный мост с упором на одну ногу	kg	2.5
+wide-grip-barbell-bench-press	Жим лёжа широким хватом	kg	2.5
+reverse-grip-barbell-bench-press	Жим лёжа обратным хватом	kg	2.5
+barbell-high-incline-bench-press	Жим штанги на крутой наклонной	kg	2.5
+decline-barbell-bench-press	Жим штанги вниз головой	kg	2.5
+jm-press	Жим JM	kg	2.5
+barbell-floor-press	Жим штанги с пола	kg	2.5
+barbell-pullover	Пуловер со штангой	kg	2.5
+front-raise-and-pullover	Подъём перед собой с пуловером	kg	2.5
+barbell-skullcrusher	Французский жим с прямым грифом	kg	2.5
+z-press	Жим штанги сидя на полу	kg	2.5
+behind-the-neck-press	Жим из-за головы	kg	2.5
+bradford-press	Жим Брэдфорда	kg	2.5
+barbell-front-raise	Подъём штанги перед собой	kg	2.5
+anti-gravity-press	Жим штанги лёжа на животе	kg	2.5
+ez-bar-upright-row	Тяга изогнутого грифа к подбородку	kg	2.5
+cuban-press	Кубинский жим	kg	2.5
+trap-bar-shrug	Шраги с трэп-грифом	kg	2.5
+barbell-behind-the-back-30-degree-shrug	Шраги со штангой за спиной	kg	2.5
+single-arm-landmine-press	Жим штанги в упоре одной рукой	kg	2.5
+overhead-hold-with-load	Удержание штанги над головой	sec	5
+close-grip-barbell-curl	Подъём штанги на бицепс узким хватом	kg	2.5
+wide-grip-barbell-curl	Подъём штанги на бицепс широким хватом	kg	2.5
+reverse-grip-barbell-curl	Подъём штанги на бицепс хватом сверху	kg	2.5
+barbell-drag-curl	Подъём штанги на бицепс вдоль тела	kg	2.5
+spider-curl	Сгибания лёжа грудью на скамье	kg	2.5
+ez-bar-reverse-preacher-curl	Сгибания хватом сверху на скамье Скотта	kg	2.5
+barbell-bent-over-row-overhand	Тяга штанги в наклоне прямым хватом	kg	2.5
+underhand-barbell-row	Тяга штанги в наклоне обратным хватом	kg	2.5
+yates-row	Тяга Йейтса	kg	2.5
+barbell-rear-delt-row	Тяга штанги на заднюю дельту	kg	2.5
+single-arm-landmine-row	Тяга штанги в упоре одной рукой	kg	2.5
+meadows-row	Тяга Медоуза	kg	2.5
+seal-row	Тяга штанги лёжа на скамье	kg	2.5
+lying-cambered-barbell-row	Тяга изогнутой штанги лёжа	kg	2.5
+press-sit-up	Подъём корпуса с жимом	kg	2.5
+power-clean-no-overhead-press	Взятие на грудь в полуприсед	kg	2.5
+hang-power-clean	Взятие на грудь с виса в полуприсед	kg	2.5
+hang-clean	Взятие на грудь с виса	kg	2.5
+barbell-clean-and-press	Взятие на грудь и жим	kg	2.5
+barbell-clean-and-jerk	Толчок штанги	kg	2.5
+push-jerk	Швунг толчковый	kg	2.5
+split-jerk	Толчок в ножницы	kg	2.5
+barbell-snatch	Рывок штанги	kg	2.5
+barbell-power-snatch	Рывок штанги в полуприсед	kg	2.5
+hang-snatch	Рывок с виса	kg	2.5
+barbell-muscle-snatch	Рывок без подседа	kg	2.5
+snatch-pull	Рывковая тяга	kg	2.5
+snatch-grip-high-pull	Высокая тяга рывковым хватом	kg	2.5
+bodyweight-box-squat	Приседания на ящик без веса	reps
+bodyweight-squat-to-stand	Наклон с переходом в присед	reps
+squat-to-calf-raise	Приседания с подъёмом на носки	reps
+wall-sit	Стульчик у стены	sec	5
+bodyweight-alternating-reverse-lunges	Обратные выпады поочерёдно	reps
+bodyweight-deficit-reverse-lunge	Обратные выпады с подставки	reps
+walking-lunge	Выпады в ходьбе без веса	reps
+split-squat-isometric-hold	Удержание выпада	sec	5
+bodyweight-step-up	Зашагивания на скамью	reps
+step-up-with-knee-drive	Зашагивания с подъёмом колена	reps
+pistol-squat	Пистолетик	reps
+assisted-pistol-squat	Пистолетик с опорой	reps
+single-leg-step-down	Спуск с подставки на одной ноге	reps
+bodyweight-alternating-lateral-lunge	Боковые выпады без веса	reps
+cossack-squat	Казачий присед	reps
+sissy-squat	Сисси-приседания	reps
+bodyweight-deadlift	Наклоны без веса	reps
+single-legged-romanian-deadlifts	Румынская тяга на одной ноге без веса	reps
+bodyweight-spinal-jefferson-curl	Джефферсон-кёрл без веса	reps
+hip-hinge-drill	Отработка наклона с ровной спиной	reps
+romanian-deadlift-hamstring-sweeps	Наклоны с махом рук к стопе	reps
+frog-pump	Ягодичный мост, стопы вместе	reps
+single-leg-hip-thrust	Ягодичный мост на одной ноге со скамьи	reps
+b-stance-back-extension	Гиперэкстензия с упором на одну ногу	reps
+roman-chair-45-degree-side-bend	Боковые наклоны на римском стуле	reps
+supermans	Супермен	reps
+bodyweight-hip-abduction	Отведение ноги лёжа на боку	reps
+fire-hydrants	Отведение колена на четвереньках	reps
+quadruped-bent-knee-hip-extension	Мах согнутой ногой назад	reps
+hip-circles	Круги тазом	reps
+eccentric-calf-lowers	Медленные опускания на пятки	reps
+bent-knee-soleus-raise	Подъёмы на носки с согнутыми коленями	reps
+bodyweight-donkey-calf-raise	Подъёмы на носки в наклоне	reps
+wide-push-up	Отжимания широким хватом	reps
+bodyweight-elevated-push-up	Отжимания с высокой опоры	reps
+close-grip-incline-push-up	Узкие отжимания от скамьи	reps
+wide-incline-push-up	Широкие отжимания от скамьи	reps
+reverse-grip-incline-push-up	Отжимания от скамьи обратным хватом	reps
+archer-push-up	Отжимания лучника	reps
+push-up-plus	Отжимания с выталкиванием лопаток	reps
+plyometric-push-up-test	Взрывные отжимания	reps
+incline-push-up-depth-jump	Отжимания с отскоком от скамьи	reps
+parallel-bar-support-hold	Удержание на брусьях	sec	5
+prone-y-t-raises	Подъёмы рук лёжа буквами Y и T	reps
+arm-circles-front-back	Круги руками	reps
+wide-grip-pull-up	Подтягивания широким хватом	reps
+chin-ups	Подтягивания обратным хватом	reps
+foot-assisted-pull-up	Подтягивания с опорой на ногу	reps
+l-sit-pull-up	Подтягивания с уголком	reps
+dead-hang	Вис на перекладине	sec	5
+scapular-pull-up	Подтягивания лопатками	reps
+muscle-up	Выход силой	reps
+sit-up	Подъёмы корпуса	reps
+v-up	Складка	reps
+hollow-body-hold	Лодочка на спине	sec	5
+bodyweight-russian-twist	Русские скручивания	reps
+decline-crunch	Скручивания на наклонной скамье	reps
+decline-sit-up	Подъёмы корпуса на наклонной скамье	reps
+bench-dragon-flag	Флаг дракона	reps
+rkc-plank	Планка с сильным напряжением	sec	5
+mountain-climber	Скалолаз	reps
+bear-crawl	Медвежья походка	sec	5
+copenhagen-plank	Копенгагенская планка	sec	5
+toes-to-bar	Подъёмы носков к перекладине	reps
+dip-bar-knee-raise	Подъёмы коленей на брусьях	reps
+l-sit-hold-parallel-bars	Уголок на брусьях	sec	5
+captains-chair-knee-raise	Подъёмы коленей с упором на локти	reps
+burpee	Бёрпи	reps
+squat-thrusts	Бёрпи без прыжка	reps
+vertical-jump	Прыжок вверх	reps
+jump-squats	Приседания с прыжком	reps
+pogo-hops	Прыжки на носках	reps
+tuck-jump	Прыжки с подтягиванием коленей	reps
+snap-down-landing	Отработка приземления	reps
+jumping-jack	Джампинг-джек	reps
+box-jump	Прыжки на ящик	reps
+broad-jump	Прыжок в длину	reps
+single-leg-hop	Прыжки на одной ноге	reps
+skater-bound	Прыжки конькобежца	reps
+2-to-1-landing	Прыжок с приземлением на одну ногу	reps
+90-90-hip-switches	Повороты таза сидя 90/90	reps
+pilates-mermaid	Русалка (боковая растяжка)	reps
+abdominals-stretch-variation-one	Растяжка пресса: кобра	sec	5
+abdominals-stretch-variation-two	Растяжка пресса: прогиб на коленях	sec	5
+abdominals-stretch-variation-three	Растяжка пресса: сфинкс	sec	5
+abdominals-stretch-variation-four	Растяжка пресса лёжа на спине	sec	5
+open-book-rotation	Раскрытие груди лёжа на боку	reps
+cat-camel	Кошка-корова	reps
+quadruped-thoracic-rotation	Повороты грудного отдела на четвереньках	reps
+frog-rock-backs	Лягушка с покачиванием	reps
+prone-press-up-spinal-extension	Прогиб лёжа на руках	reps
+half-kneeling-hip-flexor-rock	Растяжка сгибателей бедра на колене	reps
+adductor-groin-stretch	Растяжка внутренней части бедра	sec	5
+leg-swings-front-to-back	Махи ногой вперёд и назад	reps
+single-leg-balance	Баланс на одной ноге	sec	5
+single-leg-balance-reach	Баланс с касанием ногой	reps
+walking-knee-hugs	Ходьба с подтягиванием колена	reps
+standing-wall-shoulder-opening-stretch	Раскрытие плеч у стены	sec	5
+spiderman-stretch	Растяжка «человек-паук»	reps
+worlds-greatest-stretch	Выпад с поворотом корпуса	reps
+seated-ankle-circles	Круги стопой сидя	reps
+seated-chin-tuck-neck-retraction	Втягивание подбородка сидя	reps
+seated-lateral-neck-flexion-hold	Наклон головы вбок	sec	5
+seated-pelvic-tilt-anterior-posterior	Наклоны таза сидя	reps
+seated-shoulder-rolls-scapular-retraction	Круги плечами сидя	reps
+seated-thoracic-extension-chest-opener	Раскрытие груди сидя	reps
+seated-wrist-extensor-stretch	Растяжка внешней части предплечья	sec	5
+seated-wrist-flexor-stretch	Растяжка внутренней части предплечья	sec	5
+neck-curl	Сгибания шеи	reps
+neck-extension	Разгибания шеи	reps
+heel-and-toe-walks	Ходьба на пятках и носках	sec	5
+long-run	Длинная пробежка	sec	60
+tempo-run	Темповый бег	sec	60
+running-intervals	Беговые интервалы	sec	60
+running-cooldown	Заминка бегом	sec	60
+hill-climb-repeats	Бег в горку	sec	60
+trail-run	Бег по пересечённой местности	sec	60
+high-knees-running	Бег с высоким подниманием колен	sec	5
+bounds	Прыжковый бег	reps
+hiking	Поход	sec	60
+single-leg-bound	Прыжковый бег на одной ноге	reps
+lunge-sprint	Спринт из выпада	reps
+shadow-boxing	Бой с тенью	sec	60
+freestyle-swim	Плавание кролем	sec	60
+swim-sprint-intervals	Плавание, быстрые отрезки	sec	60
+swim-pull-drill	Плавание только руками	sec	60
+swim-kick-drill	Плавание только ногами	sec	60
+backstroke-swim	Плавание на спине	sec	60
+breaststroke-swim	Плавание брассом	sec	60
+butterfly-swim	Плавание баттерфляем	sec	60
+windshield-wipers	Дворники лёжа	reps
+cable-single-leg-laying-leg-curl	Сгибание одной ноги лёжа на блоке	kg	2.5
+cable-pull-through	Протяжка каната между ног	kg	2.5
+cable-hip-abduction	Отведение ноги на блоке без опоры	kg	2.5
+standing-cable-hip-abduction	Отведение ноги на блоке с опорой	kg	2.5
+cable-kickback	Мах ногой назад на блоке	kg	2.5
+cable-bench-straight-leg-kickback	Мах прямой ногой назад на блоке	kg	2.5
+cable-bench-chest-fly	Сведение рук на блоках лёжа	kg	2.5	2
+cable-bench-press	Жим на блоках лёжа	kg	2.5	2
+cable-incline-bench-press	Жим на блоках на наклонной	kg	2.5	2
+cable-decline-bench-press	Жим на блоках вниз головой	kg	2.5	2
+single-arm-cable-fly	Сведение одной руки на блоке	kg	2.5
+cable-chest-press	Жим от груди на блоках	kg	2.5	2
+cable-standing-single-arm-chest-press	Жим одной рукой на блоке	kg	2.5
+cable-overhead-press	Жим вверх на блоках	kg	2.5	2
+leaning-cable-lateral-raise	Мах в сторону на блоке с наклоном	kg	2.5
+cable-front-raise	Подъём перед собой на блоке	kg	2.5
+cable-upright-row	Тяга к подбородку на блоке	kg	2.5
+cable-rope-upright-row	Тяга каната к подбородку	kg	2.5
+cable-30-degree-shrug	Шраги на блоке	kg	2.5
+cable-external-rotation	Вращение плеча наружу на блоке	kg	2.5
+cable-bar-reverse-grip-curl	Сгибания на блоке хватом сверху	kg	2.5
+bayesian-curl	Сгибания на бицепс на блоке из-за спины	kg	2.5
+reverse-grip-tricep-pushdown	Разгибания на трицепс обратным хватом	kg	2.5
+machine-cable-v-bar-push-downs	Разгибания на трицепс с V-образной рукоятью	kg	2.5
+cable-single-arm-rope-pushdown	Разгибания на трицепс с канатом одной рукой	kg	2.5
+cross-body-cable-tricep-extension	Разгибания на блоке поперёк тела	kg	2.5
+cable-overhead-straight-bar-extensions	Разгибания из-за головы с прямой рукоятью	kg	2.5
+cable-overhead-tricep-press	Жим из-за головы на блоке на трицепс	kg	2.5
+single-arm-overhead-cable-extension	Разгибания из-за головы на блоке одной рукой	kg	2.5
+cable-tricep-kickback	Разгибания руки назад на блоке	kg	2.5
+cable-wrist-curl	Сгибания запястий на блоке	kg	2.5
+wide-grip-seated-cable-row	Тяга нижнего блока широким хватом	kg	2.5
+straight-bar-bench-mid-row	Тяга нижнего блока с прямой рукоятью	kg	2.5
+cable-supinating-row	Тяга блока с разворотом кистей	kg	2.5
+cable-seated-single-arm-row	Тяга нижнего блока одной рукой	kg	2.5
+cable-single-arm-underhand-grip-row	Тяга блока одной рукой обратным хватом	kg	2.5
+cable-row-bar-standing-row	Тяга блока стоя	kg	2.5
+cable-single-arm-neutral-grip-row	Тяга блока одной рукой нейтральным хватом	kg	2.5
+cable-single-arm-rear-delt-row	Тяга блока одной рукой на заднюю дельту	kg	2.5
+cable-single-arm-high-row-bench-supported	Тяга блока сверху одной рукой с упором	kg	2.5
+cable-bar-face-pull	Тяга к лицу с прямой рукоятью	kg	2.5
+cable-rope-kneeling-face-pull	Тяга каната к лицу на коленях	kg	2.5
+cable-seated-rope-face-pull	Тяга каната к лицу сидя	kg	2.5
+wide-grip-lat-pulldown	Тяга верхнего блока широким хватом	kg	2.5
+narrow-pulldown	Тяга верхнего блока узким хватом	kg	2.5
+machine-pulldown	Тяга сверху в рычажном тренажёре	kg	2.5
+lever-lateral-wide-pulldown	Тяга сверху в рычажном тренажёре широким хватом	kg	2.5
+cable-rope-pullover	Пуловер на блоке с канатом	kg	2.5
+cable-wood-chopper	Дровосек на блоке	kg	2.5
+standing-high-to-low-cable-chop	Дровосек на блоке сверху вниз	kg	2.5
+cable-standing-low-to-high-wood-chopper	Дровосек на блоке снизу вверх	kg	2.5
+pallof-press	Жим Паллофа с резинкой	reps	1	1	Band
+cable-pallof-press	Жим Паллофа на блоке	kg	2.5
+cable-side-bend	Боковые наклоны на блоке	kg	2.5
+dumbbell-sumo-squat	Приседания сумо с гантелью	kg	2
+dumbbell-front-squat	Фронтальные приседания с гантелями	kg	2	2
+dumbbell-front-squat-tempo	Медленные фронтальные приседания с гантелями	kg	2	2
+heel-elevated-dumbbell-front-squat	Приседания с гантелями, пятки на подставке	kg	2	2
+dumbbell-overhead-squat	Приседания с гантелями над головой	kg	2	2
+dumbbell-thruster	Трастеры с гантелями	kg	2	2
+dumbbell-alternating-forward-lunge	Выпады вперёд с гантелями	kg	2	2
+dumbbell-goblet-forward-lunge	Выпады вперёд, гантель у груди	kg	2
+dumbbell-goblet-reverse-lunge	Обратные выпады, гантель у груди	kg	2
+dumbbell-goblet-alternating-curtsy-lunge	Выпады накрест с гантелью	kg	2
+dumbbell-goblet-split-squat	Сплит-приседания, гантель у груди	kg	2
+front-foot-elevated-split-squat	Сплит-приседания, передняя нога на подставке	kg	2	2
+dumbbell-goblet-bulgarian-split-squat	Болгарские приседания, гантель у груди	kg	2
+dumbbell-step-up-low	Зашагивания с гантелями на низкую опору	kg	2	2
+dumbbell-step-up-high	Зашагивания с гантелями на высокую опору	kg	2	2
+dumbbell-lateral-lunge	Боковые выпады с гантелью	kg	2
+dumbbell-cossack-squat	Казачий присед с гантелью	kg	2
+dumbbell-leg-curl	Сгибания ног с гантелью лёжа	kg	2
+deficit-dumbbell-romanian-deadlift	Румынская тяга с гантелями из ямы	kg	2	2
+dumbbell-deadlift	Становая тяга с гантелями	kg	2	2
+dumbbell-cross-body-romanian-deadlift	Румынская тяга с гантелью накрест	kg	2
+kickstand-dumbbell-romanian-deadlift	Румынская тяга с гантелями и упором на одну ногу	kg	2	2
+single-leg-dumbbell-romanian-deadlift	Румынская тяга на одной ноге с гантелями	kg	2	2
+single-leg-dumbbell-romanian-deadlift-deficit	Румынская тяга на одной ноге из ямы	kg	2	2
+dumbbell-spinal-jefferson-curl	Джефферсон-кёрл с гантелями	kg	2	2
+dumbbell-good-morning	Наклоны с гантелью	kg	2
+dumbbell-farmer-carry	Прогулка фермера с гантелями	sec	5
+dumbbell-suitcase-carry	Прогулка с гантелью в одной руке	sec	5
+dumbbell-single-leg-hip-thrust	Ягодичный мост на одной ноге с гантелью	kg	2
+dumbbell-heels-elevated-hip-thrust	Ягодичный мост со скамьи, пятки на опоре	kg	2
+dumbbell-figure-four-heels-elevated-hip-thrust	Ягодичный мост с гантелью, нога на колене	kg	2
+dumbbell-feet-elevated-glute-bridge	Ягодичный мост с гантелью, ноги на опоре	kg	2
+dumbbell-back-extension	Гиперэкстензия с гантелью	kg	2
+dumbbell-superman	Супермен с гантелями	kg	2	2
+seated-calf-raise	Подъёмы на носки сидя с гантелями	kg	2	2
+dumbbell-tibialis-raise	Подъёмы носков с гантелью	kg	2
+dumbbell-decline-bench-press	Жим гантелей вниз головой	kg	2	2
+neutral-grip-dumbbell-bench-press	Жим гантелей лёжа нейтральным хватом	kg	2	2
+dumbbell-neutral-high-incline-bench-press	Жим гантелей на крутой наклонной, нейтральный хват	kg	2	2
+dumbbell-single-arm-chest-press	Жим гантели лёжа одной рукой	kg	2
+dumbbell-decline-chest-fly	Разводка гантелей вниз головой	kg	2	2
+incline-dumbbell-fly-with-twist	Разводка на наклонной с разворотом	kg	2	2
+dumbbell-pullover	Пуловер с гантелью	kg	2
+dumbbell-skullcrusher	Французский жим с гантелями	kg	2	2
+dumbbell-decline-skullcrusher	Французский жим с гантелями вниз головой	kg	2	2
+tate-press	Жим Тейта	kg	2	2
+dumbbell-close-grip-push-up	Узкие отжимания на гантелях	reps
+standing-neutral-grip-dumbbell-overhead-press	Жим гантелей стоя нейтральным хватом	kg	2	2
+single-arm-dumbbell-overhead-press	Жим гантели стоя одной рукой	kg	2
+dumbbell-single-arm-neutral-overhead-press	Жим гантели одной рукой нейтральным хватом	kg	2
+standing-alternating-dumbbell-overhead-press	Жим гантелей стоя поочерёдно	kg	2	2
+dumbbell-push-press	Швунг жимовой с гантелями	kg	2	2
+dumbbell-seated-full-lateral-raise	Махи в стороны сидя до верха	kg	2	2
+leaning-single-arm-dumbbell-lateral-raise	Мах гантелью в сторону с наклоном	kg	2
+lying-single-arm-lateral-raise	Мах гантелью лёжа на боку	kg	2
+dumbbell-lying-single-arm-rear-lateral-raise	Мах на заднюю дельту лёжа на боку	kg	2
+single-arm-incline-lateral-raise	Мах гантелью лёжа боком на наклонной	kg	2
+lateral-raise-to-front-raise	Махи в стороны и перед собой	kg	2	2
+dumbbell-incline-front-raise	Подъёмы гантелей перед собой на наклонной	kg	2	2
+dumbbell-laying-reverse-fly	Разведение гантелей лёжа на животе	kg	2	2
+dumbbell-seated-rear-delt-fly	Махи гантелями в наклоне сидя	kg	2	2
+dumbbell-upright-row	Тяга гантелей к подбородку	kg	2	2
+dumbbell-single-arm-upright-row	Тяга гантели к подбородку одной рукой	kg	2
+dumbbell-seated-shrug	Шраги с гантелями сидя	kg	2	2
+dumbbell-halo	Круги гантелью вокруг головы	kg	2
+alternating-hammer-curl	Молотковые сгибания поочерёдно	kg	2	2
+cross-body-hammer-curl	Молотковые сгибания накрест	kg	2	2
+dumbbell-standing-single-arm-curl	Подъём гантели на бицепс одной рукой	kg	2
+dumbbell-standing-single-arm-hammer-curl	Молотковое сгибание одной рукой	kg	2
+zottman-curl	Сгибания Зоттмана	kg	2	2
+dumbbell-incline-hammer-curl	Молотковые сгибания на наклонной	kg	2	2
+dumbbell-preacher-curl	Сгибания с гантелями на скамье Скотта	kg	2	2
+dumbbell-hammer-preacher-curl	Молотковые сгибания на скамье Скотта	kg	2	2
+dumbbell-single-arm-incline-bench-preacher-curl	Сгибание одной рукой с упором в наклонную	kg	2
+single-arm-tricep-extension	Разгибание гантели из-за головы одной рукой	kg	2
+dumbbell-tricep-kickback	Разгибания рук назад с гантелями	kg	2	2
+dumbbell-wrist-curl	Сгибания запястий с гантелями	kg	2	2
+dumbbell-wrist-extension	Разгибания запястий с гантелями	kg	2	2
+loaded-wrist-flexor-eccentric	Медленное опускание кисти ладонью вверх	kg	2
+loaded-wrist-extensor-eccentric	Медленное опускание кисти ладонью вниз	kg	2
+controlled-forearm-pronation-supination	Повороты предплечья с гантелью	kg	2
+dumbbell-row-unilateral	Тяга гантели в наклоне без опоры	kg	2
+dumbbell-incline-row-elbows-in	Тяга гантелей с упором, локти у тела	kg	2	2
+dumbbell-situp	Подъёмы корпуса с гантелью	kg	2
+dead-bug-weighted	Мёртвый жук с гантелями	kg	2	2
+dumbbell-russian-twist	Русские скручивания с гантелью	kg	2
+dumbbell-decline-crunch-behind-head	Скручивания на наклонной с гантелью	kg	2
+dumbbell-side-plank	Боковая планка с гантелью	sec	5
+side-plank-lateral-raise	Боковая планка с махом гантелью	kg	2
+dumbbell-side-bend	Боковые наклоны с гантелью	kg	2
+single-arm-dumbbell-snatch	Рывок гантели одной рукой	kg	2
+dumbbell-single-arm-clean-and-press	Взятие гантели на грудь и жим	kg	2
+devil-press	Бёрпи с рывком гантелей	kg	2	2
+man-maker	Бёрпи с тягой и жимом гантелей	kg	2	2
+dumbbell-turkish-get-up	Турецкий подъём с гантелью	kg	2
+dumbbell-windmill	Мельница с гантелью	kg	2
+goblet-squat-prying-hold	Удержание приседа с гирей	sec	5
+prying-goblet-squat	Присед с гирей и раскачкой	kg	4
+kettlebell-thruster	Трастеры с гирями	kg	4	2
+kettlebell-alternating-curtsy-lunge	Выпады накрест с гирей	kg	4
+kettlebell-walking-lunges	Выпады в ходьбе с гирями	kg	4	2
+kettlebell-assisted-bulgarian-split-squat	Болгарские приседания с гирей и опорой	kg	4
+kettlebell-spinal-jefferson-curl	Джефферсон-кёрл с гирей	kg	4
+kettlebell-sumo-deadlift	Становая тяга сумо с гирей	kg	4
+kettlebell-swing	Махи гирей	kg	4
+kettlebell-farmers-carry	Прогулка фермера с гирями	sec	5
+kettlebell-suitcase-carry	Прогулка с гирей в одной руке	sec	5
+kettlebell-hip-thrust	Ягодичный мост с гирей	kg	4
+kettlebell-calf-raise	Подъёмы на носки с гирями	kg	4	2
+kettlebell-bench-press	Жим гирь лёжа	kg	4	2
+kettlebell-incline-bench-press	Жим гирь на наклонной	kg	4	2
+kettlebell-floor-press	Жим гирь с пола	kg	4	2
+plyometric-kettlebell-push-up	Взрывные отжимания с гирей	reps
+two-arm-kettlebell-military-press	Жим двух гирь стоя	kg	4	2
+kettlebell-seated-overhead-press	Жим гирь сидя	kg	4	2
+single-arm-kettlebell-military-press-to-side	Жим гири одной рукой в сторону	kg	4
+kettlebell-push-press	Швунг жимовой с гирями	kg	4	2
+kettlebell-front-raise	Подъём гири перед собой	kg	4
+kettlebell-shrug	Шраги с гирями	kg	4	2
+kettlebell-halo	Круги гирей вокруг головы	kg	4
+kettlebell-curl	Подъём гирь на бицепс	kg	4	2
+kettlebell-goblet-curl	Подъём гири на бицепс двумя руками	kg	4
+kettlebell-row	Тяга гирь в наклоне	kg	4	2
+kettlebell-gorilla-row	Тяга гирь «горилла»	kg	4	2
+kettlebell-row-single	Тяга гири в наклоне без опоры	kg	4
+kettlebell-renegade-rows	Тяга гирь в планке	kg	4	2
+double-kettlebell-clean-and-press	Взятие двух гирь на грудь и жим	kg	4	2
+kettlebell-turkish-get-up	Турецкий подъём с гирей	kg	4
+kettlebell-windmill	Мельница с гирей	kg	4
+belt-squat	Приседания с поясом	kg	5
+smith-machine-front-squat	Фронтальные приседания в Смите	kg	5
+smith-machine-bulgarian-split-squat	Болгарские приседания в Смите	kg	5
+machine-45-degree-single-leg-press	Жим одной ногой под углом	kg	5
+single-leg-press	Жим одной ногой сидя	kg	5
+reverse-hack-squat	Обратные гакк-приседания	kg	5
+pendulum-squat-v-squat	Приседания в маятнике	kg	5
+machine-goblet-sissy-squat	Сисси-приседания в тренажёре	kg	5
+machine-plate-loaded-leg-extension	Разгибания ног в рычажном тренажёре	kg	5
+hamstring-curl	Сгибание ноги стоя в тренажёре	kg	5
+smith-machine-sumo-romanian-deadlift	Румынская тяга сумо в Смите	kg	5
+lever-romanian-deadlift-plate-loaded	Румынская тяга в рычажном тренажёре	kg	5
+machine-45-degree-back-extension	Гиперэкстензия под углом 45°	reps
+reverse-hyperextension	Обратная гиперэкстензия	kg	5
+glute-kickback-machine	Мах ногой назад в тренажёре	kg	5
+machine-hip-abduction	Разведение ног в тренажёре	kg	5
+machine-hip-adduction	Сведение ног в тренажёре	kg	5
+standing-calf-raise-machine-shrug	Шраги в тренажёре для икр	kg	5
+smith-machine-calf-raise	Подъёмы на носки в Смите	kg	5
+smith-machine-close-grip-bench-press	Жим узким хватом в Смите	kg	5
+smith-machine-decline-bench-press	Жим вниз головой в Смите	kg	5
+decline-machine-chest-press	Жим на низ груди в тренажёре	kg	5
+lever-incline-single-arm-chest-press	Жим на верх груди одной рукой в тренажёре	kg	5
+lever-lying-chest-press-plate-loaded	Жим лёжа в рычажном тренажёре	kg	5
+reverse-pec-deck	Обратная «бабочка» в тренажёре	kg	5
+smith-machine-seated-overhead-press	Жим сидя в Смите	kg	5
+machine-plate-loaded-front-military-press	Жим на плечи в рычажном тренажёре	kg	5
+smith-machine-standing-shrugs	Шраги в Смите	kg	5
+smith-machine-single-arm-shoulder-press-seated-side-on	Жим одной рукой сидя боком в Смите	kg	5
+smith-machine-bent-over-row	Тяга в наклоне в Смите	kg	5
+machine-plate-loaded-t-bar-row	Тяга Т-грифа в тренажёре	kg	5
+hammer-strength-high-row	Тяга сверху в Хаммере	kg	5
+hammer-strength-single-arm-high-row	Тяга сверху в Хаммере одной рукой	kg	5
+hammer-strength-iso-lateral-row	Тяга к поясу в Хаммере	kg	5
+hammer-strength-single-arm-iso-lateral-row	Тяга к поясу в Хаммере одной рукой	kg	5
+machine-underhand-row	Тяга в тренажёре обратным хватом	kg	5
+machine-lat-pullover	Пуловер в тренажёре	kg	5
+selectorized-torso-rotation-machine	Повороты корпуса в тренажёре	kg	5
+treadmill-run	Бег на дорожке	sec	60
+incline-treadmill-walk	Ходьба на дорожке в горку	sec	60
+indoor-cycling-spin-bike	Сайкл	sec	60
+steady-state-ride	Велотренажёр в ровном темпе	sec	60
+cycling-warmup	Разминка на велотренажёре	sec	60
+cycling-cooldown	Заминка на велотренажёре	sec	60
+cycling-intervals	Интервалы на велотренажёре	sec	60
+cycling-sprint	Спринт на велотренажёре	sec	5
+assault-bike	Аэробайк	sec	60
+elliptical	Эллипс	sec	60
+arc-trainer	Дуговой тренажёр	sec	60
+stair-climber	Тренажёр-лестница	sec	60
+versaclimber	Тренажёр-скалолаз	sec	60
+steady-state-rowing-machine	Гребля в ровном темпе	sec	60
+rowing-intervals	Интервалы на гребле	sec	60
+rowing-sprint	Спринт на гребле	sec	5
+ski-erg	Лыжный тренажёр	sec	60
+plate-forward-lunge	Выпады вперёд с блином	kg	2.5
+walking-lunge-with-twist	Выпады в ходьбе с поворотом	kg	2.5
+eccentric-nordic-assisted	Медленные нордические сгибания с опорой	reps
+towel-slide-leg-curl	Сгибания ног на полотенце	reps
+single-leg-slider-leg-curl	Сгибание одной ноги на слайдере	reps
+stability-ball-leg-curl	Сгибания ног на мяче	reps
+slider-adductor-slide	Сведение ног на слайдере	reps
+stability-ball-feet-elevated-push-up	Отжимания, ноги на мяче	reps
+plate-front-raise	Подъём блина перед собой	kg	2.5
+broomstick-pass-throughs	Выкруты плеч с палкой	reps
+plate-pinch	Удержание блина пальцами	sec	5
+backpack-curls	Подъём рюкзака на бицепс	kg	2.5
+towel-isometric-curls	Сгибания с полотенцем на удержание	sec	5
+wrist-roller	Накрутка веса на палку	kg	2.5
+backpack-row	Тяга рюкзака	kg	2.5
+towel-doorframe-row	Тяга за полотенце у двери	reps
+weighted-pull-ups	Подтягивания с весом	kg	2.5
+towel-hang	Вис на полотенце	sec	5
+body-saw	Пила в планке	reps
+weighted-parallel-bar-straight-leg-raise	Подъёмы ног на брусьях с весом	kg	2.5
+wall-ball	Броски мяча в стену	kg	2.5
+medicine-ball-throw	Броски медбола	kg	2.5
+jump-rope	Скакалка	sec	5
+thoracic-extension-over-foam-roller	Прогиб грудного отдела на ролике	reps
+battle-ropes	Канаты	sec	5
+sled-push-pull	Толкание и тяга саней	sec	5
+sled-pull	Тяга саней	sec	5
+suspension-row	Тяга на петлях	reps
+suspension-biceps-curl	Сгибания рук на петлях	reps
+suspension-reverse-biceps-curl	Сгибания хватом сверху на петлях	reps
+suspension-face-pull	Тяга к лицу на петлях	reps
+suspension-y-raise	Подъёмы рук буквой Y на петлях	reps
+suspension-t-fly	Разведение рук буквой T на петлях	reps
+suspension-i-raise	Подъёмы рук вверх на петлях	reps
+suspension-w-fly	Разведение рук буквой W на петлях	reps
+suspension-shoulder-scarecrow	Вращение плеч на петлях	reps
+suspension-single-arm-row	Тяга одной рукой на петлях	reps
+suspension-single-arm-biceps-curl	Сгибание одной рукой на петлях	reps
+suspension-power-pull	Тяга с разворотом на петлях	reps
+suspension-inverted-row	Тяга лёжа на петлях	reps
+suspension-inverted-biceps-curl	Сгибания рук лёжа на петлях	reps
+suspension-squat	Приседания с петлями	reps
+suspension-squat-row	Приседания с тягой на петлях	reps
+suspension-assisted-hip-hinge	Наклоны с петлями	reps
+suspension-assisted-jump-squat	Приседания с прыжком и петлями	reps
+suspension-assisted-lateral-lunge	Боковые выпады с петлями	reps
+suspension-assisted-reverse-lunge	Обратные выпады с петлями	reps
+suspension-assisted-single-leg-squat	Приседания на одной ноге с петлями	reps
+suspension-assisted-single-leg-hinge	Наклоны на одной ноге с петлями	reps
+suspension-crossing-balance-lunge	Выпады накрест с петлями	reps
+suspension-resisted-rotation	Повороты корпуса на петлях	reps
+suspension-chest-press	Жим от груди на петлях	reps
+suspension-chest-fly	Сведение рук на петлях	reps
+suspension-split-fly	Сведение рук на петлях в выпаде	reps
+suspension-single-leg-chest-press	Жим на петлях стоя на одной ноге	reps
+suspension-clock-press	Жим на петлях с отведением руки	reps
+suspension-standing-triceps-extension	Разгибания на трицепс на петлях	reps
+suspension-kneeling-triceps-extension	Разгибания на трицепс на петлях с колен	reps
+suspension-kneeling-rollout	Раскатка на петлях с колен	reps
+suspension-single-arm-chest-press	Жим одной рукой на петлях	reps
+suspension-chest-stretch	Растяжка груди на петлях	sec	5
+suspension-high-plank	Планка, ноги в петлях	sec	5
+suspension-feet-elevated-push-up	Отжимания, ноги в петлях	reps
+suspension-knee-tuck	Подтягивание коленей на петлях	reps
+suspension-pike	Подъём таза уголком на петлях	reps
+suspension-atomic-push-up	Отжимания с подтягиванием коленей на петлях	reps
+suspension-mountain-climber	Скалолаз на петлях	reps
+suspension-body-saw	Пила в планке на петлях	reps
+suspension-inverted-shoulder-press	Жим вниз головой на петлях	reps
+suspension-hamstring-curl	Сгибания ног на петлях	reps
+suspension-hip-press	Ягодичный мост на петлях	reps
+suspension-hamstring-stretch	Растяжка задней части бедра на петлях	sec	5
+suspension-lunge	Выпады, нога в петле	reps
+suspension-sprinter-start	Старт спринтера с петлями	reps
+suspension-half-kneeling-hip-flexor-stretch	Растяжка сгибателей бедра с петлями	sec	5
+suspension-side-plank	Боковая планка, ноги в петлях	sec	5
+suspension-burpee	Бёрпи, нога в петле	reps
