@@ -5,7 +5,7 @@ import { programs, readyDays, toItems } from '../data/programs'
 import { weekRange } from './dates'
 import { clock, load, setsText, spent } from './format'
 import { load as fetchAll, merge, reconcile, save, type Cloud, type Kind } from './cloud'
-import { bestValue, changeRecord, trend, volume, weeks, wins } from './history'
+import { bestValue, changeRecord, latestWins, trend, volume, weeks, wins } from './history'
 import { fromPreset, inWeekOrder, minutes, moveItem, toggleDay, workoutOn } from './program'
 import * as S from './session'
 import type { History, Workout, WorkoutRecord } from './types'
@@ -193,6 +193,11 @@ describe('history', () => {
     const history = [...past, record, { ...record, id: T + day, done: [{ ex: 'barbell-bench-press', sets: [[80, 1]] }] } as WorkoutRecord]
     expect(wins(history, record)).toEqual([{ ex: 'barbell-bench-press', was: 62.5, now: 65 }])
     expect(bestValue(history, 'barbell-bench-press')).toBe(80)
+  })
+  it('keeps the latest record of each exercise, the newest first', () => {
+    const on = (id: number, ...done: [string, number][]) => ({ id, title: '', seconds: 60, done: done.map(([ex, kg]) => ({ ex, sets: [[kg, 5]] as [number, number][] })) })
+    const list = [on(1, ['barbell-squat', 60], ['lat-pulldown', 40]), on(2, ['barbell-squat', 70]), on(3, ['barbell-squat', 65], ['lat-pulldown', 45]), on(4, ['barbell-squat', 70], ['barbell-curl', 30])]
+    expect(latestWins(list)).toEqual([{ ex: 'lat-pulldown', was: 40, now: 45, time: 3 }, { ex: 'barbell-squat', was: 60, now: 70, time: 2 }])
   })
   it('edits a set in a record and drops an empty exercise', () => {
     expect(changeRecord(record, 1, 0, [12.5, 8]).done[1].sets).toEqual([[12.5, 8]])

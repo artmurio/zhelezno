@@ -84,10 +84,10 @@ test('whole workout: rest, reload, personal record, result', async ({ page }) =>
   await seed(page)
   await page.goto('/')
   await button(page, 'Следующая неделя').tap()
-  await expect(page.getByRole('heading', { name: 'Среда, 6 января' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ср, 6 января' })).toBeVisible()
   await look(page, 'next-week')
   await button(page, 'Сегодня', true).first().tap()
-  await expect(page.getByRole('heading', { name: 'Среда, 30 декабря' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ср, 30 декабря' })).toBeVisible()
   await look(page, 'today')
   await button(page, 'Начать тренировку').tap()
   await expect(page.getByText('В прошлый раз 58,75 кг × 10')).toBeVisible()
@@ -456,7 +456,7 @@ test('a forgotten workout asks what to do', async ({ page }) => {
   // The Today screen moves on to a new day by itself.
   await page.clock.setSystemTime(new Date(now.getTime() + 2 * day))
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.getByRole('heading', { name: 'Пятница, 1 января' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Пт, 1 января' })).toBeVisible()
 })
 
 /** Telegram's own script talking to a pretend Telegram app, so the real protocol is exercised. */

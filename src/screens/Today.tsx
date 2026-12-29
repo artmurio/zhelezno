@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { startWorkout } from '../actions'
-import { addDays, dayFull, dayShort, longDate, sameDay, startOfDay, startOfWeek, weekday } from '../core/dates'
-import { exercisesText, setsText } from '../core/format'
-import { bestSet, lastSets, recordsOn } from '../core/history'
+import { addDays, dayFull, dayMonth, dayShort, sameDay, shortDate, startOfDay, startOfWeek, weekday } from '../core/dates'
+import { exercisesText, hours, load, plural, setsText } from '../core/format'
+import { bestSet, lastSets, latestWins, recordsOn, setCount, volume } from '../core/history'
 import { inWeekOrder, minutes, setsIn, workoutOn } from '../core/program'
 import { useHistory, useProgram, useSession } from '../core/store'
-import type { Workout } from '../core/types'
+import type { History, Workout } from '../core/types'
 import { exercise } from '../data'
 import { go } from '../router'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
 import { Tabs } from '../ui/Tabs'
 import { Tile } from '../ui/Tile'
-import { mainText, planText, unitText } from '../ui/words'
+import { mainText, planText, unitText, valueText } from '../ui/words'
 
 export function Today() {
   const program = useProgram()
@@ -40,11 +40,13 @@ export function Today() {
   const session = now ? running : null
   // A newcomer is offered the first workout even on a rest day.
   const workout = planned?.items.length ? planned : now && !history.length ? ready[0] : undefined
+  // Another day and a running workout are shown on their own.
+  const totals = now && !session && history.length > 0
   return (
     <div className="scr">
       <main>
         <div className="top">
-          <h1>{longDate(picked)}</h1>
+          <h1>{shortDate(picked)}</h1>
           {!now && (
             <button className="pill" onClick={() => setPicked(today)}>
               Сегодня
@@ -63,13 +65,14 @@ export function Today() {
             return (
               <button
                 key={name}
-                className={`${trained ? 'done' : plan?.items.length ? 'plan' : ''} ${sameDay(date, today) ? 'now' : ''}`}
+                className={`day ${trained || plan?.items.length ? 'busy' : ''} ${sameDay(date, today) ? 'now' : ''}`}
                 aria-pressed={sameDay(date, picked)}
                 aria-label={`${dayFull[i]}, ${date.getDate()}${state}`}
                 onClick={() => setPicked(date)}
               >
                 {name}
-                <b>{trained ? <Icon name="check" /> : date.getDate()}</b>
+                <b>{date.getDate()}</b>
+                {trained ? <Icon name="check" /> : plan?.items.length ? <Icon name="dumbbell" /> : <i />}
               </button>
             )
           })}
@@ -131,8 +134,10 @@ export function Today() {
             </div>
           </section>
         )}
+        {totals && <Totals history={history} />}
+        {totals && workout && !done.length && <h2 className="sec">Упражнения</h2>}
         {(session || (workout && !done.length)) && (
-          <ul className="list" style={{ marginTop: 14 }}>
+          <ul className="list" style={{ marginTop: totals ? 4 : 14 }}>
             {(session?.items ?? workout!.items).map((item, i) => {
               const best = bestSet(item.ex, lastSets(history, item.ex))
               return (
@@ -156,6 +161,7 @@ export function Today() {
             })}
           </ul>
         )}
+        {totals && <Records history={history} />}
       </main>
       <Tabs current="/" />
       {choosing && (
@@ -178,6 +184,58 @@ export function Today() {
         </Sheet>
       )}
     </div>
+  )
+}
+
+function Totals({ history }: { history: History }) {
+  const kg = history.reduce((sum, record) => sum + volume(record), 0)
+  const sets = history.reduce((sum, record) => sum + setCount(record), 0)
+  const amount = history.length
+  return (
+    <>
+      <h2 className="sec">За всё время</h2>
+      <dl className="totals">
+        <div>
+          <Icon name="day" />
+          <dd className="n">{amount}</dd>
+          <dt>{plural(amount, 'тренировка', 'тренировки', 'тренировок')}</dt>
+        </div>
+        <div>
+          <Icon name="clock" />
+          <dd className="n">{hours(history.reduce((sum, record) => sum + record.seconds, 0))}</dd>
+          <dt>время</dt>
+        </div>
+        <div>
+          <Icon name="dumbbell" />
+          <dd className="n">{kg ? load(kg) : sets}</dd>
+          <dt>{kg ? 'тоннаж' : plural(sets, 'подход', 'подхода', 'подходов')}</dt>
+        </div>
+      </dl>
+    </>
+  )
+}
+
+function Records({ history }: { history: History }) {
+  const list = latestWins(history).slice(0, 3)
+  if (!list.length) return null
+  return (
+    <>
+      <h2 className="sec">Последние рекорды</h2>
+      <ul className="list">
+        {list.map(({ ex, was, now, time }) => (
+          <li key={ex}>
+            <button onClick={() => go(`/progress/${ex}`)}>
+              <Tile ex={ex} />
+              <div className="tx">
+                <h3>{exercise(ex).name}</h3>
+                <small>{`${valueText(ex, now)} ${unitText(ex)}`.trim()}, {dayMonth(time)}</small>
+              </div>
+              <span className="gain n">{`+${valueText(ex, now - was)} ${unitText(ex)}`.trim()}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

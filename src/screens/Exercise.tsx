@@ -43,7 +43,6 @@ export function Exercise({ id }: { id: string }) {
           {e.muscles.map((m, i) => (
             <button
               key={m.name}
-              className={i ? '' : 'main'}
               aria-pressed={muscle === i + 1}
               onClick={() => {
                 setMistake(null)

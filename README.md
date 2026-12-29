@@ -33,4 +33,6 @@ To add an exercise, add a line to `src/data/exercises.tsv`, run
 
 3D models and the code that shows them come from [TalktoFit](https://github.com/cihataykas/talktofit-3d-exercises), machines from [gym3d](https://github.com/devteamdrew/gym3d), some of the technique notes from [gymapp](https://github.com/gaurav4123/gymapp). All under MIT, licence texts are in `public/licenses`.
 
+Exercise models are from TalktoFit commit `61230a8` (28 December 2026). `windshield-wipers` is not in that set, it comes from gymapp.
+
 The app gives general information and does not replace a doctor or a coach.

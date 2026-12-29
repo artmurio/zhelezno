@@ -25,6 +25,9 @@ export const spent = (seconds: number) => {
   return minutes < 60 ? `${minutes} мин` : `${Math.floor(minutes / 60)} ч ${String(minutes % 60).padStart(2, '0')} мин`
 }
 
+/** For totals: "40 min", then whole hours. */
+export const hours = (seconds: number) => (seconds < 3600 ? spent(seconds) : `${kilos(seconds / 3600)} ч`)
+
 /** "30 s", "1:30" or "10 min". */
 export const timeText = (seconds: number) => (seconds < 60 ? `${seconds} с` : seconds % 60 ? clock(seconds) : `${seconds / 60} мин`)
 

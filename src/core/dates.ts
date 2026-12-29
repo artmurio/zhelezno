@@ -13,6 +13,8 @@ export const sameDay = (a: number | Date, b: number | Date) => startOfDay(a).get
 const say = (options: Intl.DateTimeFormatOptions) => (time: number | Date) => new Date(time).toLocaleDateString('ru-RU', options)
 /** The day and the month stay on one line. */
 export const longDate = (time: number | Date) => capital(say({ weekday: 'long', day: 'numeric', month: 'long' })(time)).replace(/(\d) /, '$1\u00a0')
+/** "Mon, 28 December": every weekday takes the same room, so the heading never wraps. */
+export const shortDate = (time: number | Date) => `${dayShort[weekday(new Date(time))]}, ${dayMonth(time)}`
 export const dayMonth = say({ day: 'numeric', month: 'long' })
 export const dayMonthShort = say({ day: 'numeric', month: 'short' })
 export const monthName = (time: number | Date) => capital(say({ month: 'long' })(time))

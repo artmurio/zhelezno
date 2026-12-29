@@ -20,23 +20,35 @@ small{font-size:13px;display:block}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(16px + var(--st)) 16px 124px}
 main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .top{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
-.round{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
-.week{display:grid;grid-template-columns:20px repeat(7,1fr) 20px;margin:18px 0 20px}
-.week button{display:grid;justify-items:center;gap:8px;font-size:13px;color:var(--dim);min-height:64px}
-.week b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:400;color:var(--dim)}
-.week svg{width:18px;height:18px;stroke-width:2.2}
-.week .plan b{box-shadow:inset 0 0 0 1.5px #8a8c91;color:var(--ink);font-weight:500}
-.week .done b{background:#e6e6e9;color:var(--ink)}
-.week .now b{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:500}
-.week [aria-pressed=true]{color:var(--ink);font-weight:500}
-.week [aria-pressed=true] b{background:var(--ink);color:#fff;box-shadow:none;font-weight:500}
+.round{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
+/* the dark capsule is the open day, the icon tells what is on that day, bold is today */
+.week{display:grid;grid-template-columns:16px repeat(7,1fr) 16px;gap:4px;margin:18px 0 16px}
+.week .day{display:grid;justify-items:center;align-content:center;gap:4px;height:88px;border-radius:21px;background:var(--card);box-shadow:var(--sh);font-size:13px;color:var(--dim)}
+.week b{font-size:17px;line-height:22px;font-weight:400}
+.week .busy b{color:var(--ink);font-weight:500}
+.week .now,.week .now b{color:var(--ink);font-weight:700}
+.week svg{width:18px;height:18px;stroke-width:1.7}
+.week .busy svg{color:var(--ink)}
+.week i{width:4px;height:4px;margin:7px;border-radius:50%;background:#b9bbc0}
+.week .day[aria-pressed=true]{background:var(--ink)}
+.week .day[aria-pressed=true],.week .day[aria-pressed=true] :is(b,svg){color:#fff}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.totals div{display:grid;justify-items:center;padding:14px 6px 13px;border-radius:20px;background:var(--card);box-shadow:var(--sh);white-space:nowrap}
+.totals svg{color:var(--act)}
+.totals dd{font-size:20px;line-height:1.2;margin-top:8px}
+.totals dt{font-size:13px;color:var(--dim)}
+.list .gain{padding:6px 12px;border-radius:16px;background:#ffece4;color:#b83807;font-size:15px}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
 .tile{position:relative;background:var(--soft);overflow:hidden}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .wo .tile{height:212px;background:linear-gradient(#efeff1,#fff 94%)}
 .wo .in{padding:18px 18px 18px}
 .wo p{margin:4px 0 18px}
-.btn{display:block;width:100%;min-height:56px;text-align:center;background:var(--ink);color:#fff;font-size:17px;font-weight:500;letter-spacing:-.01em;border-radius:16px}
+.btn{display:block;width:100%;min-height:48px;text-align:center;background:var(--ink);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.01em;border-radius:14px}
+/* small buttons look 36 to 40 px high, a finger still gets 44 */
+:where(.pill,.hint,.good,.retry,.round,.clk,.hop button,.chips button,.wrap button,.log button,.sets button,.fix){position:relative}
+:is(.pill,.hint,.good,.retry,.chips button,.wrap button,.log button)::after{content:"";position:absolute;inset:-4px 0}
+:is(.round,.clk,.hop button,.sets button,.fix)::after{content:"";position:absolute;inset:-2px 0}
 .btn.lt{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 .btn.gr{background:var(--soft);color:var(--ink)}
 .sec{margin:28px 4px 4px}
@@ -56,7 +68,7 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 /* workout */
 .live{padding:calc(12px + var(--st)) 16px calc(16px + var(--sb))}
 .live .top{padding:0}
-.clk{height:44px;padding:0 18px 0 15px;border-radius:22px;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;gap:10px;font-size:17px}
+.clk{height:40px;padding:0 16px 0 13px;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;gap:10px;font-size:16px}
 .clk svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .resting .clk{color:var(--dim)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:12px 0}
@@ -67,7 +79,7 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .name p{font-size:16px;margin-top:3px}
 .name .n{color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
 .sets{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
-.sets>*{flex:1 0 calc(25% - 6px);min-height:44px;border-radius:14px;display:grid;place-items:center;text-align:center;font-size:15px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;color:var(--dim);background:var(--soft);font-variant-numeric:tabular-nums}
+.sets>*{flex:1 0 calc(25% - 6px);min-height:40px;border-radius:12px;display:grid;place-items:center;text-align:center;font-size:15px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;color:var(--dim);background:var(--soft);font-variant-numeric:tabular-nums}
 .sets .f{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 .sets .c{background:var(--card);color:var(--act);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .vals{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;padding:14px 0}
@@ -76,7 +88,7 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .vals .v{display:block;width:100%;text-align:center;font-size:52px;line-height:1;letter-spacing:-.04em}
 .vals .v small{font-size:15px;font-weight:400;letter-spacing:0;margin-top:6px}
 .pm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.pm button{height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.pm button{height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
 .rest{text-align:center;padding:14px 4px 11px}
 .rest .n{display:block;font-size:104px;line-height:1;letter-spacing:-.04em}
 .rest .n.end{color:var(--act)}
@@ -86,7 +98,7 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .nxt svg{width:18px;height:18px;color:var(--dim)}
 /* A button that takes the place of another ignores the second tap of a double one. */
 .arm{animation:arm .5s}
-.fix{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-bottom:8px;border-radius:14px;background:var(--soft);color:var(--act);font-weight:500}
+.fix{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-bottom:8px;border-radius:12px;background:var(--soft);color:var(--act);font-weight:500}
 .fix span{color:var(--ink);font-weight:400;margin-right:6px}
 .fix svg,.did .log svg{width:16px;height:16px}
 @keyframes arm{from,99%{pointer-events:none}}
@@ -119,7 +131,7 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .ttl{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font:500 28px/1.2 var(--txt);letter-spacing:-.025em;padding:20px 4px 12px;outline:0;caret-color:var(--acc)}
 .ttl:focus{border-color:var(--ink)}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 14px}
-.days button{height:46px;border-radius:14px;background:var(--soft);text-align:center;color:var(--dim);font-weight:500}
+.days button{height:44px;border-radius:12px;background:var(--soft);text-align:center;color:var(--dim);font-weight:500}
 .days [aria-pressed=true]{background:var(--ink);color:#fff}
 .list button{display:flex;align-items:center;gap:14px;width:100%}
 .list .chev{width:18px;height:18px;color:#a3a5aa;flex:none}
@@ -162,12 +174,13 @@ dialog>p{padding:4px 4px 10px}
 .exs{display:grid;gap:4px;margin:12px 0}
 .exs>button,.exs .ex{display:flex;align-items:center;gap:14px;padding:8px 4px;width:100%;border-radius:14px}
 .exs .tile{width:60px;height:60px;border-radius:14px;flex:none}
-.log{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px 78px}
-.log button{min-height:44px;padding:0 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.log{display:flex;flex-wrap:wrap;gap:8px 6px;padding:0 0 8px 78px}
+.log button{min-height:36px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:15px}
 .say{position:fixed;left:0;right:0;top:calc(68px + var(--st));text-align:center;pointer-events:none;z-index:4;margin:0;border:0;padding:0 16px;width:auto;background:none;overflow:visible}
 .say span{display:inline-block;background:var(--card);border-radius:22px;padding:11px 20px;font-weight:500;box-shadow:0 1px 2px #14151714,0 10px 32px #14151726}
 @media(max-height:760px){.wo .tile{height:132px}
 .week{margin:10px 0 12px}
+.week .day{height:76px;gap:1px}
 .wo .in{padding:14px 16px 16px}
 .wo p{margin-bottom:12px}
 .live{padding-bottom:calc(12px + var(--sb))}
@@ -179,13 +192,11 @@ dialog>p{padding:4px 4px 10px}
 .vals .v{font-size:40px}
 .vals .v small{margin-top:2px}
 .pm{margin-top:8px}
-.pm button{height:46px}
 .rest{padding:8px 4px 7px}
 .rest .n{font-size:76px}
 .line{margin:8px 0}
 .hero .figure{height:calc(100% - 28px)}
-.hero .figure .what{top:6px;padding:4px 12px;font-size:13px}
-.btn{min-height:52px}}
+.hero .figure .what{top:6px;padding:4px 12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* additions to the mockup */
@@ -193,7 +204,7 @@ button:disabled{opacity:.4;pointer-events:none}
 .head{padding:8px 4px 0}
 .tile{display:block;border:0}
 button.tile{width:100%}
-.hero .hint{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
+.hero .hint{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 10px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
 .hero .hint svg{width:18px;height:18px}
 .vals.one{grid-template-columns:1fr}
 .vals .v.none{color:#85878c}
@@ -202,12 +213,12 @@ button.tile{width:100%}
 .list .n.none{color:var(--dim);font-weight:400}
 .empty{padding:28px 18px;margin-top:18px}
 .empty p{margin-top:6px}
-.search{width:100%;height:48px;border:0;border-radius:14px;background:var(--soft);padding:0 16px;font:inherit;font-size:16px;color:inherit;margin-top:14px;outline:0}
+.search{width:100%;height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font:inherit;font-size:16px;color:inherit;margin-top:14px;outline:0}
 .search:focus-visible{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .search::placeholder{color:var(--dim)}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 4px;padding:0 16px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:4px 16px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:var(--soft);font-weight:500;color:var(--dim)}
+.chips button{flex:none;min-height:36px;padding:0 13px;border-radius:12px;font-size:14px;background:var(--soft);font-weight:500;color:var(--dim)}
 .chips [aria-pressed=true]{background:var(--ink);color:#fff}
 .stage{position:relative;height:min(52dvh,400px);margin:14px 0 0;border-radius:20px;background:var(--soft);overflow:hidden}
 .stage .bad{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500;color:var(--bad);pointer-events:none}
@@ -215,9 +226,8 @@ button.tile{width:100%}
 .tips li{padding-left:18px;position:relative}
 .tips li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:#a3a5aa}
 .wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.wrap>*{min-height:44px;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.wrap>*{min-height:36px;padding:7px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .mus button{color:var(--dim)}
-.wrap .main{color:var(--act)}
 .wrap [aria-pressed=true]{background:var(--ink);color:#fff}
 .pick{display:block;width:100%;padding:18px;margin-top:12px}
 .pick .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
@@ -239,14 +249,14 @@ button.tile{width:100%}
 .exs>div{padding:4px 0}
 dialog{outline:0}
 .search::-webkit-search-cancel-button{-webkit-appearance:none;width:20px;height:20px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636569' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
-.stage .good{position:absolute;left:12px;bottom:12px;height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-weight:500}
+.stage .good{position:absolute;left:12px;bottom:12px;height:36px;padding:0 14px;border-radius:18px;font-size:14px;background:var(--card);box-shadow:var(--sh);font-weight:500}
 /* a finger here turns the figure, the page scrolls from anywhere else */
 .hero,.stage{touch-action:none}
 .figure,.figure img,.figure canvas{position:absolute;inset:0;width:100%;height:100%}
 .figure canvas{outline:0;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .figure canvas:active{cursor:grabbing}
 .figure img{object-fit:contain}
-.figure .retry{position:absolute;left:10px;top:10px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
+.figure .retry{position:absolute;left:10px;top:10px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
 .find{padding:calc(24px + var(--st)) 16px 0}
 .find h1{padding:0 4px}
 .find+main{padding-top:4px}
@@ -255,15 +265,15 @@ dialog{outline:0}
 .found select:focus-visible{outline:2px solid var(--acc);border-radius:8px}
 .many{margin-top:4px}
 .many>button{content-visibility:auto;contain-intrinsic-size:auto 76px}
-.week .turn{width:36px;place-self:stretch;align-content:end;padding-bottom:10px;color:var(--dim)}
+.week .turn{display:grid;width:36px;place-self:stretch;place-content:center;color:var(--dim)}
 .week .turn:first-child{margin-left:-16px}
 .week .turn:last-child{justify-self:end;margin-right:-16px}
-.pill{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
+.pill{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
 .wo{position:relative}
 .wo .edit{position:absolute;right:10px;top:10px}
 .figure .what{position:absolute;left:10px;top:10px;padding:8px 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500;color:var(--ink);pointer-events:none}
 .hop{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
-.hop button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
+.hop button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
 
 .cal b button::after{content:"";position:absolute;inset:-4px}
 .exs small{margin-top:2px}

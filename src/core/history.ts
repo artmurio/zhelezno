@@ -56,6 +56,23 @@ export function wins(history: History, record: WorkoutRecord): Win[] {
   })
 }
 
+/** The latest personal record of each exercise, the newest first. */
+export function latestWins(history: History): (Win & { time: number })[] {
+  const best = new Map<string, number>()
+  const found = new Map<string, Win & { time: number }>()
+  for (const record of history) {
+    for (const ex of new Set(record.done.map((d) => d.ex))) {
+      const top = bestSet(ex, record.done.filter((d) => d.ex === ex).flatMap((d) => d.sets))
+      if (!top) continue
+      const now = mainValue(ex, top)
+      const was = best.get(ex)
+      if (was !== undefined && now > was) found.set(ex, { ex, was, now, time: record.id })
+      best.set(ex, Math.max(now, was ?? now))
+    }
+  }
+  return [...found.values()].sort((a, b) => b.time - a.time)
+}
+
 /** Changes a set in a record, adds one after the last, or removes it when `set` is missing. An empty exercise leaves the record. */
 export const changeRecord = (record: WorkoutRecord, at: number, k: number, set?: DoneSet): WorkoutRecord => ({
   ...record,
