@@ -94,7 +94,7 @@ export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
       )}
       {state === 'failed' && (
         <button className="retry" onClick={() => setAttempt(attempt + 1)}>
-          3D не загрузилось. Повторить
+          Модель не загрузилась. Повторить
         </button>
       )}
     </div>

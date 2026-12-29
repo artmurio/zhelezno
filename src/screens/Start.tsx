@@ -70,7 +70,7 @@ export function Start() {
         )}
         <div className="head">
           <h1 style={chosen ? { paddingTop: 10 } : undefined}>Выбери программу</h1>
-          <p style={{ marginTop: 6 }}>Упражнения и дни потом можно поменять.</p>
+          <p style={{ marginTop: 6 }}>Упражнения и дни можно поменять в любой момент.</p>
         </div>
         <div style={{ marginTop: 18 }}>
           {programs.map((p) => (
