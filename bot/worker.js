@@ -1,7 +1,7 @@
 // Answers /start and passes questions from /support to the owner and back.
 import { DurableObject } from 'cloudflare:workers'
 
-const WELCOME = `Привет! Здесь можно посмотреть в 3D, как правильно делать упражнения в зале.
+const WELCOME = `Здесь можно посмотреть в 3D, как правильно делать упражнения в зале.
 
 Открой «Упражнения» и найди нужное. Модель можно крутить и приближать, видно, какие мышцы работают и как выглядят частые ошибки.
 
@@ -96,9 +96,11 @@ export class Bot extends DurableObject {
         [{ text: 'Канал автора', url: CHANNEL_URL }, { text: 'Задать вопрос', callback_data: 'support' }],
       ],
     }
+    // Telegram remembers a file by its address: raise the number after changing the video.
+    const animation = `${origin}/welcome.mp4?v=2`
     const message = { chat_id: chat, caption: WELCOME, reply_markup }
     try {
-      await this.call('sendAnimation', { ...message, animation: `${origin}/welcome.mp4` })
+      await this.call('sendAnimation', { ...message, animation })
     } catch (error) {
       console.error(error.message)
       await this.say(chat, WELCOME, { reply_markup })
