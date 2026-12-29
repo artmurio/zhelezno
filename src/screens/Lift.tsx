@@ -96,14 +96,17 @@ export function Lift({ ex }: { ex: string }) {
             <ul className="list">
               {[...all].reverse().map((entry) => (
                 <li key={entry.time}>
-                  <div className="tx">
-                    <h3>{dayMonth(entry.time)}</h3>
-                    <small>{entry.sets.map((set) => setShort(ex, set)).join(', ')}</small>
-                  </div>
-                  <span className="n">
-                    {mainText(ex, entry.best)}
-                    <i> {unitText(ex)}</i>
-                  </span>
+                  <button onClick={() => go(`/record/${entry.time}`)}>
+                    <div className="tx">
+                      <h3>{dayMonth(entry.time)}</h3>
+                      <small>{entry.sets.map((set) => setShort(ex, set)).join(', ')}</small>
+                    </div>
+                    <span className="n">
+                      {mainText(ex, entry.best)}
+                      <i> {unitText(ex)}</i>
+                    </span>
+                    <Icon name="next" className="chev" />
+                  </button>
                 </li>
               ))}
             </ul>

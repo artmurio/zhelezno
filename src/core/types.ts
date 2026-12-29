@@ -31,7 +31,7 @@ export interface Session {
   at: number
   /** Start in ms. A pause shifts it forward, so this is "now minus duration". */
   start: number
-  /** When pause was pressed, or 0. */
+  /** When pause was pressed, or 0. A workout is created on pause: the clock starts with the first exercise. */
   paused: number
   /** When the rest ends, or 0. */
   restEnd: number
@@ -42,6 +42,10 @@ export interface Session {
   /** What will be logged next. `null` means that no weight has been picked yet. */
   kg: number | null
   reps: number
+  /** Index of the exercise started with the button. One with logged sets counts as started anyway. */
+  begun?: number
+  /** The planned time of a timed set that was stopped early: `reps` holds the time that was held. */
+  goal?: number
   /** When the last set was logged and how long the workout had been going by then. */
   last?: { time: number; active: number }
 }

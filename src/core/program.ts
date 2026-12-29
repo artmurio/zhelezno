@@ -42,5 +42,5 @@ export function toggleDay(program: Program, id: string, day: number): Program {
 
 export const setsIn = (items: Item[]) => items.reduce((sum, item) => sum + item.sets, 0)
 
-/** Rough duration: the rest plus 45 seconds per set, rounded to five minutes. */
-export const minutes = (items: Item[]) => Math.max(5, Math.round(items.reduce((sum, i) => sum + i.sets * (i.rest + 45), 0) / 300) * 5)
+/** Rough duration: the rest plus the set itself, 45 seconds unless it is timed. Rounded to five minutes. */
+export const minutes = (items: Item[]) => Math.max(5, Math.round(items.reduce((sum, i) => sum + i.sets * (i.rest + (exercise(i.ex).unit === 'sec' ? i.reps : 45)), 0) / 300) * 5)

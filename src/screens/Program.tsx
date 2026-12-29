@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { saveProgram } from '../actions'
 import { dayFull, dayShort } from '../core/dates'
 import { exercisesText, setsText, workoutsText } from '../core/format'
 import { inWeekOrder, minutes, newId, setsIn } from '../core/program'
-import { programStore, useProgram } from '../core/store'
+import { useProgram } from '../core/store'
 import { readyDays, toItems } from '../data/programs'
 import { go } from '../router'
 import { Sheet } from '../ui/Sheet'
@@ -15,7 +16,7 @@ export function Program() {
   const days = program.reduce((sum, w) => sum + w.days.length, 0)
   const add = (title: string, rows: Parameters<typeof toItems>[0]) => {
     const id = newId()
-    programStore.set([...program, { id, title, days: [], items: toItems(rows) }])
+    saveProgram([...program, { id, title, days: [], items: toItems(rows) }])
     go(`/program/${id}`)
   }
   return (

@@ -19,6 +19,12 @@ export const clock = (seconds: number) => {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${tail}`
 }
 
+/** Whole minutes: "12 min" or "1 h 05 min". */
+export const spent = (seconds: number) => {
+  const minutes = Math.floor(Math.max(0, seconds) / 60)
+  return minutes < 60 ? `${minutes} мин` : `${Math.floor(minutes / 60)} ч ${String(minutes % 60).padStart(2, '0')} мин`
+}
+
 /** "30 s", "1:30" or "10 min". */
 export const timeText = (seconds: number) => (seconds < 60 ? `${seconds} с` : seconds % 60 ? clock(seconds) : `${seconds / 60} мин`)
 

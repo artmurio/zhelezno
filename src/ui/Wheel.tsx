@@ -29,8 +29,8 @@ function Column({ label, options, value, per = 1, onChange }: { label: string; o
         ref.current!.scrollTop = (at() + by) * row
       }}
     >
-      {options.map((option) => (
-        <div key={option}>{per > 1 && option % per ? clock(option) : num(option / per)}</div>
+      {options.map((option, i) => (
+        <div key={option} onClick={() => (ref.current!.scrollTop = i * row)}>{per > 1 && option % per ? clock(option) : num(option / per)}</div>
       ))}
     </div>
   )

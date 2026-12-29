@@ -28,20 +28,43 @@ export function fromItems(items: Items): { program: Program | null; history: His
 
 const keysOf = (...all: Items[]) => new Set(all.flatMap((items) => Object.keys(items)))
 
-/** `base` is what both sides had after the last sync. Whoever changed an entry wins, the phone wins over the cloud. */
+/**
+ * `base` is what both sides had after the last sync. Whoever changed an entry wins, the phone wins over the cloud.
+ * Before the first sync the saved program wins: the one on a new phone was picked only because the cloud was slow.
+ */
 export function merge(base: Items, local: Items, remote: Items): Items {
   const merged: Items = {}
+  const first = !Object.keys(base).length
   for (const key of keysOf(local, remote)) {
-    const untouched = local[key] === base[key] || (key === 'program' && !local.program)
+    const untouched = local[key] === base[key] || (key === 'program' && (!local.program || (first && !!remote.program)))
     const value = untouched ? remote[key] : local[key]
     if (value !== undefined) merged[key] = value
   }
   return merged
 }
 
+/** `foreign` was written by a newer version of the app, `broken` by a save that was interrupted. */
+export type Kind = 'good' | 'foreign' | 'broken'
+
+/** What to keep and what to compare it with when saving. A foreign entry stays in the cloud as it is, a broken one is written again. */
+export function reconcile(base: Items, mine: Items, remote: Items, kind: (key: string, value: string) => Kind) {
+  const known: Items = {}
+  const before: Items = {}
+  for (const [key, value] of Object.entries(remote)) {
+    const is = kind(key, value)
+    if (is === 'good') known[key] = before[key] = value
+    else if (mine[key] !== undefined) {
+      known[key] = mine[key]
+      before[key] = is === 'broken' ? value : mine[key]
+    }
+  }
+  return { merged: merge(base, mine, known), before }
+}
+
 const size = 2000
 const split = (value: string) => value.match(new RegExp(`[\\s\\S]{1,${size}}`, 'gu')) ?? ['']
 
+/** An entry with a missing part comes back empty. */
 export async function load(cloud: Cloud): Promise<Items> {
   const keys = await cloud.keys()
   const parts: Items = {}
@@ -51,7 +74,7 @@ export async function load(cloud: Cloud): Promise<Items> {
     const head = /^(\d+)~([\s\S]*)$/.exec(parts[key] ?? '')
     if (key.includes('-') || !head) continue
     const rest = Array.from({ length: Number(head[1]) - 1 }, (_, i) => parts[`${key}-${i + 1}`])
-    if (!rest.includes(undefined as never)) items[key] = head[2] + rest.join('')
+    items[key] = rest.includes(undefined as never) ? '' : head[2] + rest.join('')
   }
   return items
 }

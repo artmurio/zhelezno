@@ -1,7 +1,7 @@
-import { addItem } from '../actions'
+import { addItem, saveProgram } from '../actions'
 import { dayShort } from '../core/dates'
 import { change, fresh, inWeekOrder, newId } from '../core/program'
-import { programStore, useProgram, useSession } from '../core/store'
+import { useProgram, useSession } from '../core/store'
 import type { Item } from '../core/types'
 import { go } from '../router'
 import { Sheet } from './Sheet'
@@ -12,13 +12,12 @@ export function AddTo({ ex, onClose }: { ex: string; onClose: () => void }) {
   const program = useProgram()
   const session = useSession()
   const has = (items: Item[]) => items.some((i) => i.ex === ex)
-  const row = (key: string, title: string, note: string, items: Item[], add: () => void) => (
+  const row = (key: string, title: string, note: string, items: Item[], add: () => boolean) => (
     <button
       key={key}
       disabled={has(items)}
       onClick={() => {
-        add()
-        toast(`Добавлено: ${title}`)
+        if (add()) toast(`Добавлено: ${title}`)
         onClose()
       }}
     >
@@ -35,7 +34,7 @@ export function AddTo({ ex, onClose }: { ex: string; onClose: () => void }) {
         {session && row('now', session.title, 'Идёт сейчас, программа не изменится', session.items, () => addItem(fresh(ex)))}
         {inWeekOrder(program).map((w) =>
           row(w.id, w.title, w.days.map((d) => dayShort[d]).join(', ') || 'День не выбран', w.items, () =>
-            programStore.set(change(program, w.id, (w) => ({ ...w, items: [...w.items, fresh(ex)] }))),
+            saveProgram(change(program, w.id, (w) => ({ ...w, items: [...w.items, fresh(ex)] }))),
           ),
         )}
       </div>
@@ -44,7 +43,7 @@ export function AddTo({ ex, onClose }: { ex: string; onClose: () => void }) {
           className="btn gr"
           onClick={() => {
             const id = newId()
-            programStore.set([...program, { id, title: 'Новая тренировка', days: [], items: [fresh(ex)] }])
+            saveProgram([...program, { id, title: 'Новая тренировка', days: [], items: [fresh(ex)] }])
             go(`/program/${id}`)
           }}
         >

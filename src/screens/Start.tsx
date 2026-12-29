@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { saveProgram } from '../actions'
 import { exercise } from '../data'
 import { programs, type PresetProgram } from '../data/programs'
 import { dayFull } from '../core/dates'
 import { workoutsText } from '../core/format'
 import { fromPreset } from '../core/program'
-import { programStore, useHasProgram } from '../core/store'
+import { useHasProgram } from '../core/store'
 import { back, go } from '../router'
 import { Icon } from '../ui/Icon'
 import { Sheet } from '../ui/Sheet'
@@ -41,7 +42,7 @@ function Preview({ preset, onClose }: { preset: PresetProgram; onClose: () => vo
         <button
           className="btn"
           onClick={() => {
-            programStore.set(fromPreset(preset))
+            saveProgram(fromPreset(preset))
             go(replacing ? '/program' : '/', { replace: true })
           }}
         >
@@ -86,7 +87,7 @@ export function Start() {
           <button
             className="btn gr gap"
             onClick={() => {
-              programStore.set([])
+              saveProgram([])
               go('/program', { replace: true })
             }}
           >

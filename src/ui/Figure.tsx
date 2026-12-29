@@ -20,12 +20,10 @@ interface Props {
   /** Number of the muscle to show alone. 0 means all. */
   muscle: number
   onMuscle: (muscle: number) => void
-  /** The screen around scrolls, so vertical moves are left to it. */
-  scrolls?: boolean
 }
 
 /** A live figure: one finger turns it, two zoom, a tap shows a muscle. A picture stands in until 3D loads. */
-export function Figure({ id, mistake = null, muscle, onMuscle, scrolls = false }: Props) {
+export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const current = useRef<ExercisePlayer>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -43,7 +41,6 @@ export function Figure({ id, mistake = null, muscle, onMuscle, scrolls = false }
       canvas.setAttribute('role', 'img')
       canvas.setAttribute('aria-label', `${e.name} в 3D. Потяните, чтобы повернуть, нажмите на мышцу, чтобы узнать название.`)
       canvas.style.visibility = 'hidden'
-      canvas.style.touchAction = scrolls ? 'pan-y' : 'none'
       place.append(canvas)
       const done = await it.load(id, 'male', e.muscles.map((m) => m.share))
       if (left || !done) return
@@ -63,7 +60,7 @@ export function Figure({ id, mistake = null, muscle, onMuscle, scrolls = false }
       current.current = null
       place.querySelector('canvas')?.remove()
     }
-  }, [id, attempt, scrolls])
+  }, [id, attempt])
 
   useEffect(() => {
     if (state === 'ready') current.current?.compare(mistake)

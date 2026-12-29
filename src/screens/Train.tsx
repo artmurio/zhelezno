@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import * as act from '../actions'
-import { clock, num, plural, round, setsText } from '../core/format'
+import { clock, num, plural, round, setsText, spent } from '../core/format'
+import { dayMonth } from '../core/dates'
 import { lastSets } from '../core/history'
 import { fresh, setsIn } from '../core/program'
-import { doneSets, elapsed, fill, holdLeft, isFull, nextOpen, restLeft } from '../core/session'
+import { doneSets, elapsed, fill, holdLeft, isBegun, isForgotten, isFull, isNew, nextOpen, restLeft } from '../core/session'
 import { useHistory, useSession } from '../core/store'
 import type { DoneSet, Session } from '../core/types'
 import { exercise, firstWeight } from '../data'
@@ -16,7 +17,7 @@ import { Tile } from '../ui/Tile'
 import { Wheel } from '../ui/Wheel'
 import { setLong, setShort } from '../ui/words'
 
-/** The clock ticks apart from the screen: once a second only the digits change. */
+/** The time is read apart from the screen, so only the digits are drawn again. */
 function useNow() {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -51,14 +52,31 @@ function useAwake() {
   }, [])
 }
 
+/** Whole minutes: running seconds next to the rest countdown only hurry. */
 const Clock = ({ session }: { session: Session }) => {
   const now = useNow()
-  return <span role="timer">{clock(elapsed(session, now) / 1000)}</span>
+  return <span role="timer">{spent(elapsed(session, now) / 1000)}</span>
 }
 
-function Rest({ session, next, onNext }: { session: Session; next: string; onNext: () => void }) {
+/** Asks what to do with a workout left without finishing it. The app may have stayed open all that time. */
+function Forgotten({ session }: { session: Session }) {
+  if (!isForgotten(session, useNow()) || !doneSets(session)) return null
+  return (
+    <Confirm
+      title="Закончить прошлую тренировку?"
+      text={`Последний подход записан ${dayMonth(session.last!.time)}. Сохраним тренировку с временем до этого подхода.`}
+      yes="Закончить"
+      no="Продолжить тренировку"
+      onYes={act.finish}
+      onClose={act.carryOn}
+    />
+  )
+}
+
+function Rest({ session, next, onNext, onFix }: { session: Session; next: string; onNext: () => void; onFix: () => void }) {
   const left = restLeft(session, useNow())
   const seconds = Math.ceil(left / 1000)
+  const done = session.log[session.at].at(-1)
   return (
     <>
       <section className="rest">
@@ -73,9 +91,18 @@ function Rest({ session, next, onNext }: { session: Session; next: string; onNex
           <Icon name="next" />
         </button>
       </section>
-      <div className="two">
+      {done && (
+        <button className="fix" onClick={onFix}>
+          <span>
+            Записано <b className="n">{setLong(session.items[session.at].ex, done)}</b>
+          </span>
+          <Icon name="edit" />
+          Исправить
+        </button>
+      )}
+      <div className="two arm">
         <button className="btn lt" onClick={act.addRest}>
-          +15 секунд
+          +30 секунд
         </button>
         <button className="btn lt" onClick={act.skipRest}>
           Пропустить
@@ -95,14 +122,14 @@ function Hold({ session }: { session: Session }) {
     <>
       <section className="rest">
         <span className={`n ${ready > 0 ? 'soon' : seconds <= 5 ? 'end' : ''}`} role="timer" aria-label="Осталось">
-          {clock(seconds)}
+          {ready > 0 ? seconds : clock(seconds)}
         </span>
         <div className="line">
           <b style={{ width: `${Math.max(0, Math.min(100, (100 * left) / (end - start)))}%` }} />
         </div>
         <p className="nxt">{ready > 0 ? 'Приготовьтесь' : 'Подход запишется сам'}</p>
       </section>
-      <button className="btn lt" onClick={act.stopHold}>
+      <button className="btn lt arm" onClick={act.stopHold}>
         Остановить
       </button>
     </>
@@ -131,7 +158,8 @@ export function Train() {
   const done = log[at]
   const last = lastSets(history, item.ex)
   const before = last[Math.min(done.length, last.length - 1)] as DoneSet | undefined
-  const target = kg === null ? `${item.reps} ${plural(item.reps, 'повтор', 'повтора', 'повторов')}` : setLong(item.ex, [kg, reps])
+  const target = kg === null ? 'выберите вес' : setLong(item.ex, [kg, reps])
+  const begun = isBegun(shown)
 
   const status = restEnd
     ? hop
@@ -139,13 +167,9 @@ export function Train() {
       : `Отдых перед подходом ${done.length + 1}`
     : isFull(shown)
       ? 'Все подходы записаны'
-      : before
-        ? null
-        : done.length
-          ? `Подход ${done.length + 1} из ${item.sets}`
-          : e.unit === 'kg'
-            ? 'Первый раз: начните с лёгкого веса'
-            : 'Первый раз'
+      : !before && !done.length && e.unit === 'kg'
+        ? 'Первый раз: начните с лёгкого веса'
+        : `Подход ${done.length + 1} из ${item.sets}`
 
   return (
     <div className={`scr live ${restEnd ? 'resting' : ''}`}>
@@ -153,10 +177,14 @@ export function Train() {
         <button className="round" onClick={() => setOpen({ kind: 'end' })} aria-label="Закончить тренировку">
           <Icon name="close" />
         </button>
-        <button className="clk n" onClick={act.togglePause} aria-label={session.paused ? 'Продолжить' : 'Пауза'}>
-          <Icon name={session.paused ? 'play' : 'pause'} />
-          <Clock session={session} />
-        </button>
+        {isNew(session) ? (
+          <span className="clk n">{spent(0)}</span>
+        ) : (
+          <button className="clk n" onClick={act.togglePause} aria-label={session.paused ? 'Продолжить' : 'Пауза'}>
+            <Icon name={session.paused ? 'play' : 'pause'} />
+            <Clock session={session} />
+          </button>
+        )}
         <button className="round" onClick={() => setOpen({ kind: 'list' })} aria-label="Упражнения и записанные подходы">
           <Icon name="list" />
         </button>
@@ -188,9 +216,10 @@ export function Train() {
       <div className="name">
         <h2>{e.name}</h2>
         <p>
-          {status ?? (
+          {status}
+          {before && !restEnd && !isFull(shown) && (
             <>
-              В прошлый раз <span className="n">{setLong(item.ex, before!)}</span>
+              , в прошлый раз <span className="n">{setLong(item.ex, before)}</span>
             </>
           )}
         </p>
@@ -209,18 +238,18 @@ export function Train() {
         )}
       </div>
       {restEnd ? (
-        <Rest session={session} next={`Дальше: ${target}`} onNext={() => setOpen({ kind: 'next' })} />
+        <Rest session={session} next={`Дальше: ${target}`} onNext={() => setOpen({ kind: 'next' })} onFix={() => setOpen({ kind: 'set', at: session.at, k: log[session.at].length - 1 })} />
       ) : hold ? (
         <Hold session={session} />
       ) : isFull(session) ? (
-        <>
+        <div className="arm">
           <button className="btn lt" style={{ margin: '16px 0 10px' }} onClick={() => act.moreSets(at)}>
             Ещё подход
           </button>
           <button className="btn" onClick={upcoming >= 0 ? act.skipRest : act.finish}>
             {upcoming >= 0 ? `Дальше: ${exercise(items[upcoming].ex).name}` : 'Закончить тренировку'}
           </button>
-        </>
+        </div>
       ) : (
         <>
           <section className={`card vals ${e.unit === 'kg' ? '' : 'one'}`}>
@@ -243,17 +272,26 @@ export function Train() {
             />
           </section>
           {e.unit === 'sec' ? (
-            <div className="two">
-              <button className="btn lt" onClick={() => act.logSet()}>
+            <div className="two arm">
+              {/* After an early stop the time that was held is ready to be logged. */}
+              <button className={`btn ${session.goal ? '' : 'lt'}`} onClick={() => act.logSet()}>
                 Записать подход
               </button>
-              <button className="btn" onClick={act.startHold}>
-                Запустить
+              <button className={`btn ${session.goal ? 'lt' : ''}`} onClick={act.startHold}>
+                {session.goal ? 'Заново' : 'Запустить'}
               </button>
             </div>
+          ) : kg === null ? (
+            <button key="weight" className="btn arm" onClick={() => setOpen({ kind: 'next' })}>
+              Выбрать вес
+            </button>
+          ) : begun ? (
+            <button key="log" className="btn arm" onClick={() => act.logSet()}>
+              Записать подход
+            </button>
           ) : (
-            <button className="btn" onClick={() => (kg === null ? setOpen({ kind: 'next' }) : act.logSet())}>
-              {kg === null ? 'Выбрать вес' : 'Записать подход'}
+            <button key="begin" className="btn arm" onClick={act.beginExercise}>
+              Начать упражнение
             </button>
           )}
         </>
@@ -318,13 +356,21 @@ export function Train() {
                       {setShort(x.ex, set)}
                     </button>
                   ))}
-                  {!log[i].length && <button onClick={() => setOpen({ kind: 'swap', at: i })}>Заменить</button>}
+                  {!log[i].length && (
+                    <>
+                      <button onClick={() => setOpen({ kind: 'swap', at: i })}>Заменить</button>
+                      {items.length > 1 && <button onClick={() => act.removeItem(i)}>Убрать</button>}
+                    </>
+                  )}
                 </div>
               </div>
             ))}
           </div>
-          <button className="btn gr" style={{ marginBottom: 20 }} onClick={() => setOpen({ kind: 'add' })}>
+          <button className="btn gr" onClick={() => setOpen({ kind: 'add' })}>
             Добавить упражнение
+          </button>
+          <button className="btn gr" style={{ marginBottom: 20 }} onClick={() => setOpen({ kind: 'end' })}>
+            Закончить тренировку
           </button>
           <div className="stick">
             <button className="btn gr" onClick={close}>
@@ -363,6 +409,7 @@ export function Train() {
         ) : (
           <Confirm title="Выйти без записи?" text="Вы ещё не записали ни одного подхода." yes="Выйти" no="Продолжить тренировку" onYes={act.drop} onClose={close} />
         ))}
+      <Forgotten session={session} />
     </div>
   )
 }

@@ -26,7 +26,7 @@ export function Exercise({ id }: { id: string }) {
           </button>
         </div>
         <div className="stage">
-          <Figure id={id} mistake={mistake} muscle={muscle} onMuscle={setMuscle} scrolls />
+          <Figure id={id} mistake={mistake} muscle={muscle} onMuscle={setMuscle} />
           {mistake && (
             <>
               <p className="bad" role="status">

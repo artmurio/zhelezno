@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { finishHold, finishRest } from './actions'
-import { holdLeft, restLeft } from './core/session'
+import { doneSets, holdLeft, isForgotten, restLeft } from './core/session'
 import { historyStore, sessionStore, useHasProgram, useHistory, useProgram } from './core/store'
 import { knownExercise } from './data'
 import { go, usePath } from './router'
@@ -39,7 +39,11 @@ export function App() {
   const path = usePath()
   // An unfinished workout opens by itself.
   useLayoutEffect(() => {
-    if (sessionStore.get() && path === '/') go('/train', { replace: true })
+    const session = sessionStore.get()
+    if (!session) return
+    // Opened long ago and left without a single set: nothing to keep.
+    if (!doneSets(session) && isForgotten(session, Date.now())) sessionStore.set(null)
+    else if (path === '/') go('/train', { replace: true })
     // Only at launch: later one may leave the workout for the Today screen.
   }, [])
   return (

@@ -3,10 +3,10 @@ import { exercise, exercises, gears, groups, muscleName, similar, weightsFor } f
 import { inGroup, search } from '../data/search'
 import { programs, readyDays, toItems } from '../data/programs'
 import { weekRange } from './dates'
-import { clock, load, setsText } from './format'
-import { load as fetchAll, merge, save, type Cloud } from './cloud'
+import { clock, load, setsText, spent } from './format'
+import { load as fetchAll, merge, reconcile, save, type Cloud, type Kind } from './cloud'
 import { bestValue, changeRecord, trend, volume, weeks, wins } from './history'
-import { fromPreset, inWeekOrder, moveItem, toggleDay, workoutOn } from './program'
+import { fromPreset, inWeekOrder, minutes, moveItem, toggleDay, workoutOn } from './program'
 import * as S from './session'
 import type { History, Workout, WorkoutRecord } from './types'
 
@@ -53,11 +53,27 @@ describe('workout', () => {
     expect(s.kg).toBeNull()
     expect(S.logSet(s, [], T)).toBe(s)
   })
-  it('fills in the previous weight and reps by set number', () => {
+  it('starts from the last weight and the planned reps, then repeats the set before', () => {
     let s = S.begin(workout, past, T)
     expect([s.kg, s.reps]).toEqual([60, 8])
-    s = S.logSet({ ...s, kg: 65 }, past, T)
-    expect([s.kg, s.reps]).toEqual([65, 6])
+    s = S.logSet({ ...s, kg: 65, reps: 7 }, past, T)
+    expect([s.kg, s.reps]).toEqual([65, 7])
+    const harder = { ...workout, items: [{ ...workout.items[0], reps: 12 }] }
+    expect(S.begin(harder, past, T).reps).toBe(12)
+  })
+  it('follows the weights of the previous workout step by step, weight and reps together', () => {
+    const steps: History = [{ id: T - day, title: '', seconds: 1, done: [{ ex: 'barbell-bench-press', sets: [[50, 10], [60, 8], [70, 5]] }] }]
+    const s = S.begin({ ...workout, items: [{ ...workout.items[0], sets: 3 }] }, steps, T)
+    expect(S.logSet(s, steps, T)).toMatchObject({ kg: 60, reps: 8 })
+    expect(S.logSet({ ...s, kg: 55 }, steps, T)).toMatchObject({ kg: 55, reps: 8 })
+  })
+  it('the clock waits for the start button, and so does every new exercise', () => {
+    let s = S.begin(workout, past, T)
+    expect([S.isNew(s), S.isBegun(s), S.elapsed(s, T + 60_000)]).toEqual([true, false, 0])
+    expect(S.beginExercise({ ...s, kg: null }, T)).toEqual({ ...s, kg: null })
+    s = S.beginExercise(s, T + 60_000)
+    expect([S.isNew(s), S.isBegun(s), S.elapsed(s, T + 90_000)]).toEqual([false, true, 30_000])
+    expect(S.isBegun(S.goTo(s, 1, past))).toBe(false)
   })
   it('starts the rest, then moves on to the next exercise', () => {
     let s = S.begin(workout, past, T)
@@ -73,9 +89,9 @@ describe('workout', () => {
   it('pause stops both the clock and the rest', () => {
     let s = S.logSet(S.begin(workout, past, T), past, T + 1000)
     s = S.togglePause(s, T + 11_000)
-    expect([S.elapsed(s, T + day), S.restLeft(s, T + day)]).toEqual([11_000, 80_000])
+    expect([S.elapsed(s, T + day), S.restLeft(s, T + day)]).toEqual([10_000, 80_000])
     s = S.togglePause(s, T + 111_000)
-    expect([S.elapsed(s, T + 112_000), S.restLeft(s, T + 112_000)]).toEqual([12_000, 79_000])
+    expect([S.elapsed(s, T + 112_000), S.restLeft(s, T + 112_000)]).toEqual([11_000, 79_000])
   })
   it('extends the rest together with its bar', () => {
     const s = S.addRest(S.logSet(S.begin(workout, past, T), past, T), 15_000, T)
@@ -83,7 +99,7 @@ describe('workout', () => {
   })
   it('edits and removes sets', () => {
     let s = S.logSet(S.begin(workout, past, T), past, T)
-    s = S.editSet(s, 0, 0, [70, 5])
+    s = S.editSet(s, 0, 0, [70, 5], past)
     expect([s.log[0], s.kg]).toEqual([[[70, 5]], 70])
     s = S.removeSet(s, 0, 0, past)
     expect([s.log[0], s.kg, s.restEnd]).toEqual([[], 60, 0])
@@ -93,12 +109,21 @@ describe('workout', () => {
     s = S.logSet(S.endRest(s, past), past, T)
     const { restEnd } = s
     s = S.removeSet(s, 0, 0, past)
-    expect([s.at, s.restEnd, s.log[0]]).toEqual([0, restEnd, [[60, 6]]])
-    expect(S.putBack(s, 0, 0, [60, 8], past).log[0]).toEqual([[60, 8], [60, 6]])
+    expect([s.at, s.restEnd, s.log[0]]).toEqual([0, restEnd, [[62.5, 6]]])
+    expect(S.putBack(s, 0, 0, [60, 8], past).log[0]).toEqual([[60, 8], [62.5, 6]])
   })
   it('a weight picked during the rest stays after it', () => {
     const s = S.logSet(S.begin(workout, past, T), past, T)
     expect(S.endRest({ ...s, kg: 72.5, reps: 4 }, past)).toMatchObject({ kg: 72.5, reps: 4, restEnd: 0 })
+  })
+  it('a correction does not touch what was picked for the next set', () => {
+    const longer = { ...workout, items: [{ ...workout.items[0], sets: 4 }] }
+    const s = S.logSet(S.logSet(S.begin(longer, past, T), past, T), past, T)
+    const picked = { ...s, kg: 70, reps: 3 }
+    expect(S.removeSet(picked, 0, 0, past)).toMatchObject({ kg: 70, reps: 3 })
+    expect(S.editSet(picked, 0, 1, [65, 8], past)).toMatchObject({ kg: 70, reps: 3 })
+    expect(S.putBack(picked, 0, 0, [60, 8], past)).toMatchObject({ kg: 70, reps: 3 })
+    expect(S.goTo(picked, 0, past)).toBe(picked)
   })
   it('allows an extra set and an extra exercise', () => {
     let s = S.logSet({ ...S.begin(workout, past, T), at: 1, kg: 0, reps: 12 }, past, T)
@@ -117,6 +142,9 @@ describe('workout', () => {
     expect(S.holdLeft(s, T + 5000)).toBe(30_000)
     expect(S.stopHold(s, T + 3000)).toMatchObject({ hold: undefined, reps: 30 })
     expect(S.stopHold(s, T + 28_400)).toMatchObject({ hold: undefined, reps: 23 })
+    // The next try is for the planned time, not for the seconds that were held.
+    const again = S.startHold(S.stopHold(s, T + 9000), T)
+    expect([S.holdLeft(again, T + 5000), again.goal]).toEqual([30_000, undefined])
     s = S.togglePause(S.togglePause(s, T + 10_000), T + 70_000)
     expect(S.holdLeft(s, T + 70_000)).toBe(25_000)
     s = S.logSet(s, [], s.hold!.end)
@@ -124,8 +152,20 @@ describe('workout', () => {
     expect(S.goTo(S.startHold(s, T), 1, []).hold).toBeUndefined()
   })
   it('a forgotten workout ends at its last set', () => {
-    const s = S.logSet(S.begin(workout, past, T), past, T + 600_000)
+    const s = S.logSet(S.beginExercise(S.begin(workout, past, T), T), past, T + 600_000)
     expect(S.toRecord(s, T + day)).toMatchObject({ id: T + 600_000, seconds: 600 })
+    expect([S.isForgotten(s, T + 3600_000), S.isForgotten(s, T + day)]).toEqual([false, true])
+    const on = S.carryOn(s, T + day)
+    expect([S.isForgotten(on, T + day), S.elapsed(on, T + day), on.restEnd]).toEqual([false, 600_000, 0])
+  })
+  it('takes out an untouched exercise', () => {
+    const three = { ...workout, items: [...workout.items, { ex: 'crunches', sets: 3, reps: 15, rest: 60 }] }
+    let s = S.beginExercise(S.goTo(S.begin(three, past, T), 1, past), T)
+    s = S.removeItem(s, 0, past)
+    expect([s.items.length, s.log.length, s.at, s.begun]).toEqual([2, 2, 0, 0])
+    s = S.removeItem(S.logSet(s, past, T), 1, past)
+    expect([s.items.length, s.at, s.restEnd]).toEqual([1, 0, 0])
+    expect(S.removeItem(s, 0, past)).toBe(s)
   })
   it('swaps only an untouched exercise and changes reps to seconds', () => {
     let s = S.begin(workout, past, T)
@@ -141,7 +181,7 @@ describe('workout', () => {
     expect(S.isRecord(s, past)).toBe(false)
   })
   it('only exercises that were done get into the record', () => {
-    const s = S.logSet(S.begin(workout, past, T), past, T)
+    const s = S.logSet(S.beginExercise(S.begin(workout, past, T), T), past, T)
     const record = S.toRecord(s, T + 90_400)
     expect(record).toEqual({ id: T + 90_400, title: 'Проба', seconds: 90, done: [{ ex: 'barbell-bench-press', sets: [[60, 8]] }] })
   })
@@ -156,6 +196,7 @@ describe('history', () => {
   })
   it('edits a set in a record and drops an empty exercise', () => {
     expect(changeRecord(record, 1, 0, [12.5, 8]).done[1].sets).toEqual([[12.5, 8]])
+    expect(changeRecord(record, 0, 1, [65, 4]).done[0].sets).toEqual([[65, 5], [65, 4]])
     expect(changeRecord(record, 1, 0).done.map((d) => d.ex)).toEqual(['barbell-bench-press'])
   })
   it('counts dumbbell weight for both hands', () => expect(volume(record)).toBe(325 + 200))
@@ -168,6 +209,8 @@ describe('history', () => {
     const old = { ...record, id: T - 90 * day, done: [{ ex: 'barbell-bench-press', sets: [[40, 5]] }] } as WorkoutRecord
     expect(trend([old, ...past, record], 'barbell-bench-press', T).gain).toBe(2.5)
     expect(trend([old], 'barbell-bench-press', T).points).toHaveLength(1)
+    // One workout after a long break is compared with those before it.
+    expect(trend([old, record], 'barbell-bench-press', T).gain).toBe(25)
   })
 })
 
@@ -187,7 +230,10 @@ describe('program', () => {
   })
 })
 
+it('estimates a run by its own time', () => expect(minutes([{ ex: 'treadmill-run', sets: 1, reps: 1800, rest: 90 }])).toBe(30))
+
 it('writes numbers the Russian way', () => {
+  expect([spent(59), spent(3900)]).toEqual(['0 мин', '1 ч 05 мин'])
   expect([1, 2, 5, 11, 21, 112].map(setsText)).toEqual(['1 подход', '2 подхода', '5 подходов', '11 подходов', '21 подход', '112 подходов'])
   expect([clock(65), clock(3725), load(640), load(7940)]).toEqual(['1:05', '1:02:05', '640 кг', '7,9 т'])
 })
@@ -239,13 +285,22 @@ describe('cloud copy', () => {
   it('the phone wins when both changed', () => {
     expect(merge({ program: 'a' }, { program: 'b' }, { program: 'c' })).toEqual({ program: 'b' })
   })
+  it('the saved program wins on a new phone', () => {
+    expect(merge({}, { program: 'preset', h_2: 'b' }, { program: 'saved', h_1: 'a' })).toEqual({ program: 'saved', h_1: 'a', h_2: 'b' })
+  })
+  it('writes a broken entry again and leaves a newer one alone', () => {
+    const kind = (_: string, value: string): Kind => (value === 'half' ? 'broken' : value === 'v2' ? 'foreign' : 'good')
+    const mine = { program: 'p', h_1: 'a' }
+    const { merged, before } = reconcile(mine, mine, { program: 'half', h_1: 'v2', h_9: 'v2' }, kind)
+    expect([merged, before]).toEqual([mine, { program: 'half', h_1: 'a' }])
+  })
   it('splits long values and cleans up after them', async () => {
     const { data, cloud } = memory()
     const long = { program: 'я💪'.repeat(3000), h_1: 'x' }
     await save(cloud, {}, long)
     expect(await fetchAll(cloud)).toEqual(long)
     data.delete('program-1')
-    expect(await fetchAll(cloud)).toEqual({ h_1: 'x' })
+    expect(await fetchAll(cloud)).toEqual({ program: '', h_1: 'x' })
     await save(cloud, {}, long)
     await save(cloud, long, { program: 'short' })
     expect([...data]).toEqual([['program', '1~short']])

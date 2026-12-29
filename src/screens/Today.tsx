@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { startWorkout } from '../actions'
 import { addDays, dayFull, dayShort, longDate, sameDay, startOfDay, startOfWeek, weekday } from '../core/dates'
 import { exercisesText, setsText } from '../core/format'
@@ -17,15 +17,27 @@ import { mainText, planText, unitText } from '../ui/words'
 export function Today() {
   const program = useProgram()
   const history = useHistory()
-  const session = useSession()
-  const today = startOfDay(Date.now())
+  const running = useSession()
+  const [today, setToday] = useState(() => startOfDay(Date.now()))
   const [picked, setPicked] = useState(today)
+  useEffect(() => {
+    // The app may stay open overnight.
+    const wake = () => {
+      const date = startOfDay(Date.now())
+      if (sameDay(date, today)) return
+      setToday(date)
+      setPicked(date)
+    }
+    document.addEventListener('visibilitychange', wake)
+    return () => document.removeEventListener('visibilitychange', wake)
+  }, [today])
   const [choosing, setChoosing] = useState(false)
   const monday = startOfWeek(picked)
   const done = recordsOn(history, picked)
   const planned = workoutOn(program, weekday(picked))
   const ready = inWeekOrder(program).filter((w) => w.items.length)
   const now = sameDay(picked, today)
+  const session = now ? running : null
   // A newcomer is offered the first workout even on a rest day.
   const workout = planned?.items.length ? planned : now && !history.length ? ready[0] : undefined
   return (
@@ -99,9 +111,11 @@ export function Today() {
             workout={workout}
             onEdit={() => go(`/program/${workout.id}`)}
             action={
-              <button className="btn" onClick={() => startWorkout(workout)}>
-                {now ? 'Начать тренировку' : 'Начать сегодня'}
-              </button>
+              !running && (
+                <button className="btn" onClick={() => startWorkout(workout)}>
+                  {now ? 'Начать тренировку' : 'Начать сегодня'}
+                </button>
+              )
             }
           />
         ) : (
@@ -109,13 +123,15 @@ export function Today() {
             <div className="in">
               <h2>{ready.length ? 'День отдыха' : 'Программа пуста'}</h2>
               <p>{ready.length ? 'По программе тренировки нет.' : 'Добавьте тренировку, и она появится здесь.'}</p>
-              <button className="btn gr" onClick={() => (ready.length ? setChoosing(true) : go('/program', { replace: true }))}>
-                {ready.length ? 'Выбрать тренировку' : 'Открыть программу'}
-              </button>
+              {!running && (
+                <button className="btn gr" onClick={() => (ready.length ? setChoosing(true) : go('/program', { replace: true }))}>
+                  {ready.length ? 'Выбрать тренировку' : 'Открыть программу'}
+                </button>
+              )}
             </div>
           </section>
         )}
-        {(session || workout) && !done.length && (
+        {(session || (workout && !done.length)) && (
           <ul className="list" style={{ marginTop: 14 }}>
             {(session?.items ?? workout!.items).map((item, i) => {
               const best = bestSet(item.ex, lastSets(history, item.ex))

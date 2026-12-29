@@ -1,4 +1,4 @@
-import { fromItems, load, merge, save, toItems, type Cloud, type Items } from './core/cloud'
+import { fromItems, load, reconcile, save, toItems, type Cloud, type Items, type Kind } from './core/cloud'
 import { historyStore, isHistory, isProgram, programStore, syncedKey } from './core/store'
 
 const local = () => toItems(programStore.get(), historyStore.get())
@@ -10,47 +10,51 @@ const readBase = (): Items => {
     return {}
   }
 }
+/** Kept in memory too, in case the phone has no space left to write it. */
+let base = readBase()
 const writeBase = (items: Items) => {
+  base = items
   try {
     localStorage.setItem(syncedKey, JSON.stringify(items))
   } catch {}
 }
 
-const readable = (key: string, value: string) => {
+const kind = (key: string, value: string): Kind => {
   try {
     const data: unknown = JSON.parse(value)
-    return key === 'program' ? isProgram(data) : isHistory([data])
+    return (key === 'program' ? isProgram(data) : isHistory([data])) ? 'good' : 'foreign'
   } catch {
-    return false
+    return 'broken'
   }
 }
 
-async function pull(cloud: Cloud) {
-  const remote = await load(cloud)
+/** Reads the cloud every time: another device may have changed it meanwhile. */
+async function exchange(cloud: Cloud) {
+  let remote = await load(cloud)
+  if (Object.entries(remote).some(([key, value]) => kind(key, value) === 'broken')) {
+    // Another device may be saving right now, so look again before writing over it.
+    await new Promise((resolve) => setTimeout(resolve, 3000))
+    remote = await load(cloud)
+  }
   const mine = local()
-  // An entry from a newer version of the app stays in the cloud and changes nothing here.
-  const known = Object.fromEntries(Object.keys(remote).flatMap((key) => (readable(key, remote[key]) ? [[key, remote[key]]] : mine[key] ? [[key, mine[key]]] : [])))
-  const merged = merge(readBase(), mine, known)
+  const { merged, before } = reconcile(base, mine, remote, kind)
   const { program, history } = fromItems(merged)
   if (program && merged.program !== mine.program) programStore.set(program)
   if (JSON.stringify(history) !== JSON.stringify(historyStore.get())) historyStore.set(history)
-  await save(cloud, known, merged)
+  await save(cloud, before, merged)
   writeBase(merged)
-}
-
-async function push(cloud: Cloud) {
-  const now = local()
-  await save(cloud, readBase(), now)
-  writeBase(now)
 }
 
 /** Keeps a copy in the cloud. The promise resolves after the first exchange, failed or not. */
 export function startSync(cloud: Cloud): Promise<void> {
-  let ready = false
   let timer = 0
   let queue = Promise.resolve()
   // Without a connection the change stays on the phone and goes out with the next one.
-  const next = () => (queue = queue.then(() => (ready ? push(cloud) : pull(cloud))).then(() => void (ready = true), () => {}))
+  const next = () => {
+    clearTimeout(timer)
+    timer = 0
+    return (queue = queue.then(() => exchange(cloud)).catch(() => {}))
+  }
   const later = () => {
     clearTimeout(timer)
     timer = window.setTimeout(next, 1000)
@@ -60,9 +64,7 @@ export function startSync(cloud: Cloud): Promise<void> {
   historyStore.subscribe(later)
   addEventListener('online', later)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'hidden' || !timer) return
-    clearTimeout(timer)
-    void next()
+    if (document.visibilityState === 'visible' || timer) void next()
   })
   return first
 }

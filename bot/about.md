@@ -2,6 +2,31 @@
 
 The Mini App has no such screen: everything about the project lives in the bot.
 
+## Description
+
+Shown in the empty chat before Start. BotFather: Edit Bot, Edit Description. Up to 512 characters. The picture above it: Edit Description Picture.
+
+Дневник тренировок в зале: программа, вес, повторы и таймер отдыха.
+
+🏋️ Возьмите готовую программу или соберите свою
+⏱ Записывайте подходы, отдых отсчитается сам
+📈 Смотрите, как растут рабочие веса
+🔎 674 упражнения с техникой в 3D
+
+Бесплатно, без рекламы и подписок. Записи хранятся на вашем телефоне и в вашем облаке Telegram.
+
+Нажмите «Старт», а затем кнопку «Тренировка» внизу.
+
+## About
+
+Shown in the bot's profile and next to its link. BotFather: Edit Bot, Edit About. Up to 120 characters.
+
+Бесплатный дневник тренировок в зале: программы, таймер отдыха, прогресс, техника упражнений в 3D. Без рекламы
+
+## Menu button
+
+Тренировка
+
 ## О приложении
 
 «Железно»: бесплатный дневник тренировок в зале. Без рекламы, подписок и регистрации.

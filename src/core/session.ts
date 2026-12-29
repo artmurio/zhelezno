@@ -19,14 +19,32 @@ export function nextOpen(s: Session) {
   return -1
 }
 
-/** Fills in weight and reps: from this workout, then the previous one, then the plan. Resets the countdown. */
-export function fill(s: Session, history: History): Session {
-  const item = s.items[s.at]
+/** What to do next: the first set takes the weight from the previous workout and the reps from the plan, the others repeat the set before. */
+function offer(s: Session, history: History): [kg: number | null, reps: number] {
+  const { ex, reps } = s.items[s.at]
+  const { unit } = exercise(ex)
+  const last = lastSets(history, ex)
   const here = s.log[s.at]
-  const last = lastSets(history, item.ex)
-  const before = last[Math.min(here.length, last.length - 1)] as DoneSet | undefined
-  const kg = exercise(item.ex).unit === 'kg' ? (here.at(-1)?.[0] ?? before?.[0] ?? null) : 0
-  return { ...s, hold: undefined, kg, reps: before?.[1] ?? item.reps }
+  const done = here.at(-1)
+  if (unit === 'sec') return [0, reps]
+  if (!done) return [unit === 'kg' ? (last[0]?.[0] ?? null) : 0, reps]
+  // The weight went up or down last time and today follows it so far: offer the next step, weight and reps together.
+  const step = last[here.length] as DoneSet | undefined
+  return step && step[0] !== done[0] && here.every(([kg], k) => kg === last[k][0]) ? step : done
+}
+
+/** Fills in weight and reps. Resets the countdown. */
+export function fill(s: Session, history: History): Session {
+  const [kg, reps] = offer(s, history)
+  return { ...s, hold: undefined, goal: undefined, kg, reps }
+}
+
+/** After a correction: what was picked by hand and a running countdown stay, the rest is filled in again. */
+function refill(was: Session, next: Session, history: History): Session {
+  if (next.at !== was.at || isFull(next)) return next
+  const [kg, reps] = offer(was, history)
+  const picked = was.hold || was.goal || was.kg !== kg || was.reps !== reps
+  return picked && !isFull(was) ? next : fill(next, history)
 }
 
 export function begin(workout: Workout, history: History, now: number): Session {
@@ -37,7 +55,7 @@ export function begin(workout: Workout, history: History, now: number): Session 
     log: workout.items.map(() => []),
     at: 0,
     start: now,
-    paused: 0,
+    paused: now,
     restEnd: 0,
     restFor: 0,
     kg: null,
@@ -46,8 +64,19 @@ export function begin(workout: Workout, history: History, now: number): Session 
   return fill(blank, history)
 }
 
+/** The clock has not started yet. */
+export const isNew = (s: Session) => s.paused > 0 && s.paused === s.start
+
+/** Timed sets have a button of their own, everything else waits for the start: first the weight, then the work. */
+export const isBegun = (s: Session, at = s.at) => s.begun === at || s.log[at].length > 0 || exercise(s.items[at].ex).unit === 'sec'
+
+export const beginExercise = (s: Session, now: number): Session => (s.kg === null ? s : { ...resume(s, now), begun: s.at })
+
 /** The rest goes on if the chosen exercise still has sets left. */
-export const goTo = (s: Session, at: number, history: History) => fill({ ...s, at, restEnd: isFull(s, at) ? 0 : s.restEnd }, history)
+export function goTo(s: Session, at: number, history: History): Session {
+  if (at === s.at && !isFull(s)) return s
+  return fill({ ...s, at, restEnd: isFull(s, at) ? 0 : s.restEnd }, history)
+}
 
 export function resume(s: Session, now: number): Session {
   if (!s.paused) return s
@@ -66,7 +95,7 @@ export function logSet(session: Session, history: History, now: number): Session
   const next = withSets(s, s.at, [...s.log[s.at], [s.kg!, s.reps]])
   const rest = 1000 * s.items[s.at].rest
   const resting = nextOpen(next) >= 0 ? { restEnd: now + rest, restFor: rest } : { restEnd: 0, restFor: 0 }
-  const after = { ...next, ...resting, hold: undefined, last: { time: now, active: elapsed(s, now) } }
+  const after = { ...next, ...resting, hold: undefined, goal: undefined, last: { time: now, active: elapsed(s, now) } }
   return isFull(after) ? after : fill(after, history)
 }
 
@@ -74,14 +103,16 @@ export function logSet(session: Session, history: History, now: number): Session
 export function startHold(session: Session, now: number): Session {
   const s = resume(session, now)
   const start = now + (isCardio(exercise(s.items[s.at].ex)) ? 0 : 5000)
-  return { ...s, hold: { start, end: start + 1000 * s.reps } }
+  // After an early stop the next try is for the planned time again.
+  const reps = s.goal ?? s.reps
+  return { ...s, reps, goal: undefined, hold: { start, end: start + 1000 * reps } }
 }
 
 /** Stopped early: offers the time that was held. Before the countdown starts the time stays as it was. */
 export function stopHold(s: Session, now: number): Session {
   if (!s.hold) return s
   const held = Math.floor(((s.paused || now) - s.hold.start) / 1000)
-  return { ...s, hold: undefined, reps: held > 0 ? held : s.reps }
+  return held > 0 ? { ...s, hold: undefined, reps: held, goal: s.reps } : { ...s, hold: undefined }
 }
 
 /** Whether this beats everything before, this workout included. */
@@ -105,21 +136,19 @@ export function addRest(s: Session, ms: number, now: number): Session {
   return { ...s, restEnd, restFor: Math.max(s.restFor, restEnd - (s.paused || now)) }
 }
 
-export function editSet(s: Session, at: number, k: number, set: DoneSet): Session {
-  const next = withSets(s, at, s.log[at].map((old, i) => (i === k ? set : old)))
-  return at === s.at && k === s.log[at].length - 1 && !isFull(s) ? { ...next, kg: set[0] } : next
-}
+export const editSet = (s: Session, at: number, k: number, set: DoneSet, history: History): Session =>
+  at === s.at ? refill(s, withSets(s, at, s.log[at].with(k, set)), history) : withSets(s, at, s.log[at].with(k, set))
 
 /** The rest after a removed set is cancelled, everything else stays in place. */
 export function removeSet(s: Session, at: number, k: number, history: History): Session {
   const latest = at === s.at && k === s.log[at].length - 1
   const next = { ...withSets(s, at, s.log[at].filter((_, i) => i !== k)), restEnd: latest ? 0 : s.restEnd }
-  return at === s.at ? fill(next, history) : next
+  return at === s.at ? refill(s, next, history) : next
 }
 
 export function putBack(s: Session, at: number, k: number, set: DoneSet, history: History): Session {
   const next = withSets(s, at, s.log[at].toSpliced(k, 0, set))
-  return at === s.at && !isFull(next) ? fill(next, history) : next
+  return at === s.at ? refill(s, next, history) : next
 }
 
 /** An extra set, in this workout only. */
@@ -132,15 +161,37 @@ export const addItem = (s: Session, item: Item): Session => ({ ...s, items: [...
 export function swap(s: Session, at: number, ex: string, history: History): Session {
   if (s.log[at].length) return s
   const reps = sameAmount(exercise(s.items[at].ex), exercise(ex)) ? s.items[at].reps : firstAmount(exercise(ex))
-  const next = { ...s, items: s.items.map((item, i) => (i === at ? { ...item, ex, reps } : item)) }
+  const next = { ...s, begun: s.begun === at ? undefined : s.begun, items: s.items.map((item, i) => (i === at ? { ...item, ex, reps } : item)) }
   return at === s.at ? fill(next, history) : next
 }
 
-const forgotten = 3 * 3600_000
+/** Takes an untouched exercise out of this workout. */
+export function removeItem(s: Session, at: number, history: History): Session {
+  if (s.log[at].length || s.items.length < 2) return s
+  const { begun } = s
+  const next: Session = {
+    ...s,
+    items: s.items.toSpliced(at, 1),
+    log: s.log.toSpliced(at, 1),
+    at: Math.min(at < s.at ? s.at - 1 : s.at, s.items.length - 2),
+    begun: begun === undefined || begun === at ? undefined : begun > at ? begun - 1 : begun,
+  }
+  const open = nextOpen(next)
+  if (open < 0) return { ...next, restEnd: 0, hold: undefined }
+  return at === s.at ? fill({ ...next, at: open }, history) : next
+}
+
+const long = 3 * 3600_000
+
+/** Nothing has happened for hours: most likely the workout was left without finishing it. */
+export const isForgotten = (s: Session, now: number) => !s.hold && now - (s.last?.time ?? s.start) > long
+
+/** Goes on with a forgotten workout: the hours away do not count. */
+export const carryOn = (s: Session, now: number): Session => ({ ...s, start: now - (s.last?.active ?? 0), paused: 0, restEnd: 0, last: s.last && { ...s.last, time: now } })
 
 export function toRecord(s: Session, now: number): WorkoutRecord {
   // Forgotten workout: it ended with the last set, not when someone remembered it.
-  const late = s.last && now - s.last.time > forgotten ? s.last : null
+  const late = s.last && now - s.last.time > long ? s.last : null
   return {
     id: late ? late.time : now,
     title: s.title,

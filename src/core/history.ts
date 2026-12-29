@@ -56,10 +56,10 @@ export function wins(history: History, record: WorkoutRecord): Win[] {
   })
 }
 
-/** Changes a set in a record, or removes it when `set` is missing. An empty exercise leaves the record. */
+/** Changes a set in a record, adds one after the last, or removes it when `set` is missing. An empty exercise leaves the record. */
 export const changeRecord = (record: WorkoutRecord, at: number, k: number, set?: DoneSet): WorkoutRecord => ({
   ...record,
-  done: record.done.map((d, i) => (i === at ? { ...d, sets: set ? d.sets.with(k, set) : d.sets.toSpliced(k, 1) } : d)).filter((d) => d.sets.length),
+  done: record.done.map((d, i) => (i === at ? { ...d, sets: set ? d.sets.toSpliced(k, 1, set) : d.sets.toSpliced(k, 1) } : d)).filter((d) => d.sets.length),
 })
 
 export const recordsOn = (history: History, day: Date) => history.filter((r) => sameDay(r.id, day))
@@ -85,12 +85,12 @@ export function practised(history: History): string[] {
   return [...new Set([...history].reverse().flatMap((r) => r.done.filter((d) => d.sets.length).map((d) => d.ex)))]
 }
 
-/** Entries for two months and the gain of the main number over that time. */
+/** Entries for two months and the gain of the main number over that time. After a long break, the latest entries. */
 export function trend(history: History, ex: string, now: number) {
   const from = addDays(new Date(now), -60).getTime()
   const all = entries(history, ex)
   const recent = all.filter((e) => e.time >= from)
-  const points = recent.length ? recent : all.slice(-1)
+  const points = recent.length > 1 ? recent : all.slice(-8)
   const values = points.map((e) => mainValue(ex, e.best))
   return { points, gain: values.length ? values[values.length - 1] - values[0] : 0 }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { saveProgram } from '../actions'
 import { dayFull, dayShort } from '../core/dates'
 import { clock } from '../core/format'
 import { change, changeItem, fresh, moveItem, toggleDay, workoutOn } from '../core/program'
@@ -19,13 +20,13 @@ export function Editor({ workout }: { workout: Workout }) {
   const program = useProgram()
   const [open, setOpen] = useState<Open>(null)
   const [title, setTitle] = useState(workout.title)
-  const update = (edit: (workout: Workout) => Workout) => programStore.set(change(program, workout.id, edit))
+  const update = (edit: (workout: Workout) => Workout) => saveProgram(change(program, workout.id, edit))
   const close = () => setOpen(null)
 
   const pickDay = (day: number) => {
     const other = workoutOn(program, day)
-    programStore.set(toggleDay(program, workout.id, day))
-    if (other && other.id !== workout.id) toast(`Тренировка «${other.title}» снята с этого дня`)
+    const ok = saveProgram(toggleDay(program, workout.id, day))
+    if (ok && other && other.id !== workout.id) toast(`Тренировка «${other.title}» снята с этого дня`)
   }
 
   return (
@@ -92,8 +93,8 @@ export function Editor({ workout }: { workout: Workout }) {
             const { at } = open
             const item = workout.items[at]
             close()
-            update((w) => ({ ...w, items: w.items.toSpliced(at, 1) }))
-            toast('Упражнение удалено', () => programStore.set(change(programStore.get() ?? [], workout.id, (w) => ({ ...w, items: w.items.toSpliced(at, 0, item) }))))
+            const ok = update((w) => ({ ...w, items: w.items.toSpliced(at, 1) }))
+            if (ok) toast('Упражнение удалено', () => saveProgram(change(programStore.get() ?? [], workout.id, (w) => ({ ...w, items: w.items.toSpliced(at, 0, item) }))))
           }}
           onClose={close}
         />
@@ -126,7 +127,7 @@ export function Editor({ workout }: { workout: Workout }) {
           onClose={close}
           onYes={() => {
             back('/program')
-            programStore.set(program.filter((w) => w.id !== workout.id))
+            saveProgram(program.filter((w) => w.id !== workout.id))
           }}
         />
       )}

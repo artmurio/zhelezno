@@ -18,7 +18,9 @@ export function Record({ record }: { record: WorkoutRecord }) {
   const history = useHistory()
   const [removing, setRemoving] = useState(false)
   const [open, setOpen] = useState<{ at: number; k: number } | null>(null)
-  const picked = open && record.done[open.at]?.sets[open.k]
+  const list = open && record.done[open.at]?.sets
+  // One past the last is a new set: it starts from the numbers of the last one.
+  const picked = open && list && (list[open.k] ?? list.at(-1))
   const [fresh] = useState(() => Date.now() - record.id < 60_000)
   const lifted = volume(record)
   const sets = setCount(record)
@@ -68,7 +70,7 @@ export function Record({ record }: { record: WorkoutRecord }) {
           )}
         </div>
         <h2 className="sec">Подходы</h2>
-        <p className="sub">Нажмите на подход, чтобы исправить его</p>
+        <p className="sub">Ошиблись? Нажмите на подход и исправьте</p>
         <div className="exs">
           {record.done.map(({ ex, sets }, at) => (
             <div className="did" key={at}>
@@ -79,8 +81,12 @@ export function Record({ record }: { record: WorkoutRecord }) {
                   {sets.map((set, k) => (
                     <button key={k} className="n" onClick={() => setOpen({ at, k })} aria-label={`Подход ${k + 1}: ${setLong(ex, set)}, изменить`}>
                       {setShort(ex, set)}
+                      <Icon name="edit" />
                     </button>
                   ))}
+                  <button onClick={() => setOpen({ at, k: sets.length })} aria-label={`${exercise(ex).name}: добавить подход`}>
+                    <Icon name="plus" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -106,15 +112,19 @@ export function Record({ record }: { record: WorkoutRecord }) {
           reps={picked[1]}
           onClose={() => setOpen(null)}
           onDone={(set) => {
-            editRecord(record.id, open.at, open.k, set)
+            editRecord(record, open.at, open.k, set)
             setOpen(null)
           }}
-          onDelete={() => {
-            setOpen(null)
-            // Without its last set nothing is left of the record.
-            if (sets === 1) setRemoving(true)
-            else editRecord(record.id, open.at, open.k)
-          }}
+          onDelete={
+            open.k < list!.length
+              ? () => {
+                  setOpen(null)
+                  // Without its last set nothing is left of the record.
+                  if (sets === 1) setRemoving(true)
+                  else editRecord(record, open.at, open.k)
+                }
+              : undefined
+          }
         />
       )}
       {removing && (

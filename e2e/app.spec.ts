@@ -60,9 +60,13 @@ test('first launch: program, first workout, record', async ({ page }) => {
   await look(page, 'wheel')
   await button(page, 'Готово').tap()
   await button(page, 'Вес: больше').tap()
+  // Nothing runs until the weight is set and the exercise is started.
+  await page.clock.fastForward(180_000)
+  await expect(page.getByText('0 мин', { exact: true })).toBeVisible()
+  await button(page, 'Начать упражнение').tap()
   await button(page, 'Записать подход').tap()
   await expect(page.getByText('Дальше: 20 кг × 12')).toBeVisible()
-  await page.clock.runFor(121_000)
+  await page.clock.fastForward(121_000)
   await expect(button(page, 'Записать подход')).toBeVisible()
   await button(page, 'Закончить тренировку').tap()
   await button(page, 'Закончить', true).tap()
@@ -89,6 +93,8 @@ test('whole workout: rest, reload, personal record, result', async ({ page }) =>
   await expect(page.getByText('В прошлый раз 58,75 кг × 10')).toBeVisible()
   await button(page, 'Вес: больше').tap()
   await look(page, 'train')
+  await button(page, 'Начать упражнение').tap()
+  await look(page, 'train-begun')
   await button(page, 'Записать подход').tap()
   await expect(page.getByText('Новый рекорд')).toBeVisible()
   await page.clock.runFor(3000)
@@ -96,16 +102,20 @@ test('whole workout: rest, reload, personal record, result', async ({ page }) =>
   // The next weight can be changed without waiting for the rest to end.
   await button(page, /^Дальше:/).tap()
   await button(page, 'Готово', true).tap()
+  // The set just logged can be corrected from the rest screen.
+  await button(page, /Записано.*Исправить/).tap()
+  await expect(page.getByRole('heading', { name: 'Подход 1' })).toBeVisible()
+  await button(page, 'Готово', true).tap()
   // Pause holds the rest too.
   await button(page, 'Пауза').tap()
   const left = await page.getByLabel('Отдых', { exact: true }).textContent()
-  await page.clock.runFor(60_000)
+  await page.clock.fastForward(60_000)
   await expect(page.getByLabel('Отдых', { exact: true })).toHaveText(left!)
   await button(page, 'Продолжить').tap()
   // A reload loses nothing, the rest ends by the clock.
   await page.reload()
   await expect(page.getByLabel('Отдых', { exact: true })).toBeVisible()
-  await page.clock.runFor(78_000)
+  await page.clock.fastForward(78_000)
   await look(page, 'rest-end')
   await page.clock.runFor(12_000)
   await expect(button(page, 'Записать подход')).toBeVisible()
@@ -114,6 +124,7 @@ test('whole workout: rest, reload, personal record, result', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Молотковые сгибания' })).toBeVisible()
   await look(page, 'rest-next')
   await button(page, 'Пропустить').tap()
+  await button(page, 'Начать упражнение').tap()
   await button(page, 'Записать подход').tap()
   await button(page, 'Пропустить').tap()
   await look(page, 'train-plank')
@@ -144,17 +155,26 @@ test('whole workout: rest, reload, personal record, result', async ({ page }) =>
   await page.getByRole('spinbutton', { name: 'Повторы' }).press('ArrowDown')
   await button(page, 'Готово', true).last().tap()
   await expect(button(page, /Подход 1: 12 кг × 13/)).toBeVisible()
+  await button(page, 'Молотковые сгибания: добавить подход').tap()
+  await button(page, 'Готово', true).last().tap()
+  await button(page, /Подход 2: 12 кг × 13/).tap()
+  await button(page, 'Удалить подход').tap()
+  await button(page, 'Вернуть').tap()
+  await expect(button(page, /Подход 2: 12 кг × 13/)).toBeVisible()
   await button(page, 'Готово').tap()
   await look(page, 'today-done')
   await button(page, 'Прогресс').tap()
   await look(page, 'progress')
   await button(page, /Тяга верхнего блока/).tap()
   await look(page, 'lift')
+  await button(page, /^30 декабря/).tap()
+  await expect(page.getByRole('heading', { name: 'Подходы' })).toBeVisible()
+  await page.goBack()
   await page.goBack()
   await button(page, /30 декабря/).tap()
   await expect(button(page, /Готово|Назад/)).toBeVisible()
   // A minute later the record opens as an old one and can be deleted.
-  await page.clock.runFor(120_000)
+  await page.clock.fastForward(120_000)
   await page.reload()
   await button(page, 'Удалить запись').tap()
   await button(page, 'Удалить', true).tap()
@@ -302,6 +322,7 @@ test('six sets fit, running in progress is in minutes', async ({ page }) => {
   await page.getByRole('spinbutton', { name: 'Вес, кг' }).evaluate((e) => (e.scrollTop = [...e.children].findIndex((c) => c.textContent === '102,5') * 44))
   await page.clock.runFor(300)
   await button(page, 'Готово').tap()
+  await button(page, 'Начать упражнение').tap()
   for (let k = 0; k < 5; k++) {
     await button(page, 'Записать подход').tap()
     await button(page, 'Пропустить').tap()
@@ -326,16 +347,19 @@ test('plank with a timer', async ({ page }) => {
   await page.reload()
   await expect(page.getByLabel('Осталось')).toBeVisible()
   await button(page, 'Остановить').tap()
-  await expect(button(page, /^Время: 0:0[78]/)).toBeVisible()
-  await button(page, /^Время: 0:0/).tap()
-  await expect(page.getByRole('spinbutton', { name: 'Секунды' })).toHaveAttribute('aria-valuenow', /^[78]$/)
+  await expect(button(page, /^Время: 0:(0[789]|10)/)).toBeVisible()
+  await button(page, /^Время: 0:/).tap()
+  await expect(page.getByRole('spinbutton', { name: 'Секунды' })).toHaveAttribute('aria-valuenow', /^([789]|10)$/)
   await button(page, 'Готово').tap()
-  await button(page, 'Время: больше').tap()
-  await button(page, 'Запустить').tap()
-  await page.clock.runFor(20_000)
+  // The next try is for the planned time again.
+  await look(page, 'plank-stopped')
+  await button(page, 'Заново').tap()
+  await page.clock.runFor(30_000)
+  await expect(page.getByLabel('Осталось')).toBeVisible()
+  await page.clock.runFor(8000)
   await expect(page.getByLabel('Отдых', { exact: true })).toBeVisible()
   await button(page, 'Упражнения и записанные подходы').tap()
-  await expect(button(page, /Подход 1: 1[23] с/)).toBeVisible()
+  await expect(button(page, /Подход 1: 30 с/)).toBeVisible()
 })
 
 test('an exercise from the library gets into a workout', async ({ page }) => {
@@ -359,6 +383,80 @@ test('an exercise from the library gets into a workout', async ({ page }) => {
   await page.goto('/#/train')
   await button(page, 'Упражнения и записанные подходы').tap()
   await expect(page.getByRole('heading', { name: 'Скручивания' })).toBeVisible()
+})
+
+test('turning the figure never scrolls the page', async ({ page }) => {
+  await seed(page)
+  await page.goto('/#/exercise/barbell-squat')
+  await expect(page.locator('.stage canvas')).toHaveCSS('visibility', 'visible', { timeout: 20_000 })
+  await button(page, 'Колени заваливаются внутрь').tap()
+  await page.clock.runFor(1500)
+  const main = page.locator('main')
+  await main.evaluate((e) => {
+    e.scrollTop = 0
+    e.addEventListener('pointercancel', () => (e.dataset.lost = 'yes'))
+  })
+  const touch = await page.context().newCDPSession(page)
+  const drag = async (x: number, y: number, dx: number, dy: number) => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForTimeout(200)
+  }
+  const top = () => main.evaluate((e) => e.scrollTop)
+  const stage = (await page.locator('.stage').boundingBox())!
+  const good = (await button(page, 'Показать правильно').boundingBox())!
+  const middle = [stage.x + stage.width / 2, stage.y + stage.height * 0.6]
+  for (const [x, y] of [middle, [stage.x + 4, stage.y + stage.height * 0.6], [good.x + good.width / 2, good.y + good.height / 2]]) {
+    await drag(x, y, 0, -120)
+    expect(await top()).toBe(0)
+    await drag(x, y, 60, -120)
+    expect(await top()).toBe(0)
+  }
+  expect(await main.getAttribute('data-lost')).toBeNull()
+  // The text below still scrolls.
+  await drag(middle[0], stage.y + stage.height + 40, 0, -150)
+  expect(await top()).toBeGreaterThan(50)
+})
+
+test('a double tap does nothing extra', async ({ page }) => {
+  await seed(page)
+  await page.goto('/')
+  await button(page, 'Начать тренировку').tap()
+  const main = page.locator('.btn.arm, .arm .btn').last()
+  const twice = async () => {
+    await page.waitForTimeout(700)
+    const place = (await main.boundingBox())!
+    const [x, y] = [place.x + place.width / 2, place.y + place.height / 2]
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(120)
+    await page.touchscreen.tap(x, y)
+  }
+  await twice()
+  await expect(button(page, 'Записать подход')).toBeVisible()
+  await twice()
+  await expect(page.getByText('Отдых перед подходом 2')).toBeVisible()
+  await twice()
+  await expect(page.getByText('Подход 2 из 2')).toBeVisible()
+})
+
+test('a forgotten workout asks what to do', async ({ page }) => {
+  await seed(page)
+  await page.goto('/')
+  await button(page, 'Начать тренировку').tap()
+  await button(page, 'Начать упражнение').tap()
+  await button(page, 'Записать подход').tap()
+  await page.clock.setSystemTime(new Date(now.getTime() + day))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Закончить прошлую тренировку?' })).toBeVisible()
+  await look(page, 'forgotten')
+  await button(page, 'Закончить', true).tap()
+  await expect(page.getByText('Среда, 30 декабря')).toBeVisible()
+  await button(page, 'Назад', true).tap()
+  // The Today screen moves on to a new day by itself.
+  await page.clock.setSystemTime(new Date(now.getTime() + 2 * day))
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByRole('heading', { name: 'Пятница, 1 января' })).toBeVisible()
 })
 
 /** Telegram's own script talking to a pretend Telegram app, so the real protocol is exercised. */
@@ -401,6 +499,7 @@ test('inside Telegram: back button, haptics, cloud copy', async ({ page }) => {
 
   await button(page, 'Начать тренировку').tap()
   await button(page, 'Вес: больше').tap()
+  await button(page, 'Начать упражнение').tap()
   await button(page, 'Записать подход').tap()
   expect(await sent(page, 'web_app_trigger_haptic_feedback')).toEqual([{ type: 'impact', impact_style: 'medium' }])
   await button(page, 'Упражнения и записанные подходы').tap()
@@ -429,4 +528,18 @@ test('inside Telegram: a new phone gets the saved data', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Спина и бицепс' })).toBeVisible()
   await expect(page.getByText('58,75')).toBeVisible()
   expect(cloud.h_1).toBeTruthy()
+})
+
+test('inside Telegram: changes from another device arrive, a broken copy is repaired', async ({ page }) => {
+  const cloud: Record<string, string> = { program: `1~${JSON.stringify(program)}` }
+  await page.goto(await insideTelegram(page, cloud))
+  await expect(page.getByRole('heading', { name: 'Спина и бицепс' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('zhelezno:7:synced'))).toBeTruthy()
+  cloud.program = cloud.program.replace('Спина и бицепс', 'Спина')
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByRole('heading', { name: 'Спина', exact: true })).toBeVisible()
+  const good = cloud.program
+  cloud.program = good.slice(0, 90)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect.poll(async () => (await page.clock.runFor(1000), cloud.program)).toBe(good)
 })

@@ -65,10 +65,10 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .hero{flex:1 1 0;min-height:84px;border-radius:20px}
 .name{padding:16px 4px 0}
 .name p{font-size:16px;margin-top:3px}
-.name .n{color:var(--ink);letter-spacing:-.01em}
+.name .n{color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
 .sets{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
 .sets>*{flex:1 0 calc(25% - 6px);min-height:44px;border-radius:14px;display:grid;place-items:center;text-align:center;font-size:15px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;color:var(--dim);background:var(--soft);font-variant-numeric:tabular-nums}
-.sets .f{background:#e2e2e6;color:var(--ink)}
+.sets .f{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 .sets .c{background:var(--card);color:var(--act);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .vals{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;padding:14px 0}
 .vals>div{padding:0 14px}
@@ -84,8 +84,11 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .line b{display:block;height:100%;border-radius:3px;background:var(--acc)}
 .nxt{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:44px;font-size:19px;font-weight:500;letter-spacing:-.015em}
 .nxt svg{width:18px;height:18px;color:var(--dim)}
-/* A second tap on the log button must not end the rest at once. */
-.rest+.two{animation:arm .35s}
+/* A button that takes the place of another ignores the second tap of a double one. */
+.arm{animation:arm .5s}
+.fix{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-bottom:8px;border-radius:14px;background:var(--soft);color:var(--act);font-weight:500}
+.fix span{color:var(--ink);font-weight:400;margin-right:6px}
+.fix svg,.did .log svg{width:16px;height:16px}
 @keyframes arm{from,99%{pointer-events:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* result */
@@ -237,6 +240,8 @@ button.tile{width:100%}
 dialog{outline:0}
 .search::-webkit-search-cancel-button{-webkit-appearance:none;width:20px;height:20px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636569' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
 .stage .good{position:absolute;left:12px;bottom:12px;height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-weight:500}
+/* a finger here turns the figure, the page scrolls from anywhere else */
+.hero,.stage{touch-action:none}
 .figure,.figure img,.figure canvas{position:absolute;inset:0;width:100%;height:100%}
 .figure canvas{outline:0;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .figure canvas:active{cursor:grabbing}
@@ -267,7 +272,8 @@ dialog{outline:0}
 .stick::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;background:linear-gradient(to top,#fff,#fff0);pointer-events:none}
 .exs .did{display:flex;gap:14px;padding:8px 4px}
 .did .log{padding:8px 0 0}
-.did .log button{background:#e9e9ec}
+.did .log button{background:#e9e9ec;display:flex;align-items:center;gap:6px}
+.did .log svg{color:var(--dim)}
 .say button{pointer-events:auto;color:var(--act);font-weight:500;margin:-11px -20px -11px 0;padding:11px 20px 11px 14px}
 .rest .n.soon{color:var(--dim)}
 .into>button{min-height:60px}
