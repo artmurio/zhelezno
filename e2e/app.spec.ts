@@ -80,6 +80,22 @@ test('first launch: program, first workout, record', async ({ page }) => {
   await look(page, 'progress-first')
 })
 
+test('first launch: exercises open without a program', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Выбери программу' })).toBeVisible()
+  await expect(button(page, 'Собрать свою')).toBeVisible()
+  await look(page, '01-start-exercises')
+  await button(page, 'Смотреть упражнения').tap()
+  await expect(page).toHaveURL(/#\/exercises$/)
+  await page.locator('.exs button').first().tap()
+  await expect(page).toHaveURL(/#\/exercise\//)
+  await page.goBack()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Выбери программу' })).toBeVisible()
+  await button(page, 'Собрать свою').tap()
+  await expect(page).toHaveURL(/#\/program$/)
+})
+
 test('whole workout: rest, reload, personal record, result', async ({ page }) => {
   await seed(page)
   await page.goto('/')
@@ -340,7 +356,7 @@ test('plank with a timer', async ({ page }) => {
   await button(page, 'Следующее упражнение').tap()
   await look(page, 'plank')
   await button(page, 'Запустить').tap()
-  await expect(page.getByText('Приготовьтесь')).toBeVisible()
+  await expect(page.getByText('Приготовься')).toBeVisible()
   await page.clock.runFor(12_000)
   await look(page, 'plank-hold')
   // A reload keeps the countdown.

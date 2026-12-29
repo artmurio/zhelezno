@@ -39,7 +39,7 @@ export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
       if (left) return
       const { canvas } = it
       canvas.setAttribute('role', 'img')
-      canvas.setAttribute('aria-label', `${e.name} в 3D. Потяните, чтобы повернуть, нажмите на мышцу, чтобы узнать название.`)
+      canvas.setAttribute('aria-label', `${e.name} в 3D. Потяни, чтобы повернуть, нажми на мышцу, чтобы узнать название.`)
       canvas.style.visibility = 'hidden'
       place.append(canvas)
       const done = await it.load(id, 'male', e.muscles.map((m) => m.share))

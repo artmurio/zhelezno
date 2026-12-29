@@ -57,7 +57,7 @@ export function Picker({ title, like, suits = [], taken, onPick, onClose }: Prop
             </div>
           </button>
         ))}
-        {!found.length && <p style={{ padding: '20px 4px' }}>Ничего не нашлось. Попробуйте другое слово или инвентарь.</p>}
+        {!found.length && <p style={{ padding: '20px 4px' }}>Ничего не нашлось. Попробуй другое слово или инвентарь.</p>}
       </div>
       <div className="stick">
         <button className="btn gr" onClick={onClose}>

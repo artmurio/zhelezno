@@ -125,7 +125,7 @@ export function Today() {
           <section className="card wo">
             <div className="in">
               <h2>{ready.length ? 'День отдыха' : 'Программа пуста'}</h2>
-              <p>{ready.length ? 'По программе тренировки нет.' : 'Добавьте тренировку, и она появится здесь.'}</p>
+              <p>{ready.length ? 'По программе тренировки нет.' : 'Добавь тренировку, и она появится здесь.'}</p>
               {!running && (
                 <button className="btn gr" onClick={() => (ready.length ? setChoosing(true) : go('/program', { replace: true }))}>
                   {ready.length ? 'Выбрать тренировку' : 'Открыть программу'}
@@ -165,8 +165,8 @@ export function Today() {
       </main>
       <Tabs current="/" />
       {choosing && (
-        <Sheet label="Выберите тренировку" onClose={() => setChoosing(false)}>
-          <h2>Выберите тренировку</h2>
+        <Sheet label="Выбери тренировку" onClose={() => setChoosing(false)}>
+          <h2>Выбери тренировку</h2>
           <div className="exs">
             {ready.map((w) => (
               <button key={w.id} onClick={() => startWorkout(w)}>

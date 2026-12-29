@@ -63,7 +63,8 @@ main::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
 .tabs button{display:grid;place-items:center;align-content:center;gap:4px;font-size:12px;font-weight:500;color:var(--dim)}
 .tabs [aria-current]{color:var(--ink)}
 .fade{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(to top,#f8f8f9 30%,#f8f8f900);pointer-events:none}
-.foot{position:absolute;left:16px;right:16px;bottom:calc(16px + var(--sb))}
+.foot{position:absolute;left:16px;right:16px;bottom:calc(16px + var(--sb));isolation:isolate}
+.foot::before{content:"";position:absolute;z-index:-1;inset:-28px -16px calc(-16px - var(--sb));background:linear-gradient(transparent,var(--bg) 28px);pointer-events:none}
 .note{font-size:13px;text-align:center;margin-top:20px}
 /* workout */
 .live{padding:calc(12px + var(--st)) 16px calc(16px + var(--sb))}

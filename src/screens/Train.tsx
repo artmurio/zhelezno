@@ -127,7 +127,7 @@ function Hold({ session }: { session: Session }) {
         <div className="line">
           <b style={{ width: `${Math.max(0, Math.min(100, (100 * left) / (end - start)))}%` }} />
         </div>
-        <p className="nxt">{ready > 0 ? 'Приготовьтесь' : 'Подход запишется сам'}</p>
+        <p className="nxt">{ready > 0 ? 'Приготовься' : 'Подход запишется сам'}</p>
       </section>
       <button className="btn lt arm" onClick={act.stopHold}>
         Остановить
@@ -158,7 +158,7 @@ export function Train() {
   const done = log[at]
   const last = lastSets(history, item.ex)
   const before = last[Math.min(done.length, last.length - 1)] as DoneSet | undefined
-  const target = kg === null ? 'выберите вес' : setLong(item.ex, [kg, reps])
+  const target = kg === null ? 'выбери вес' : setLong(item.ex, [kg, reps])
   const begun = isBegun(shown)
 
   const status = restEnd
@@ -168,7 +168,7 @@ export function Train() {
     : isFull(shown)
       ? 'Все подходы записаны'
       : !before && !done.length && e.unit === 'kg'
-        ? 'Первый раз: начните с лёгкого веса'
+        ? 'Первый раз: начни с лёгкого веса'
         : `Подход ${done.length + 1} из ${item.sets}`
 
   return (
@@ -330,7 +330,7 @@ export function Train() {
       {open?.kind === 'list' && (
         <Sheet label="Упражнения" onClose={close}>
           <h2>Упражнения</h2>
-          <p>Нажмите на подход, чтобы исправить его</p>
+          <p>Нажми на подход, чтобы исправить его</p>
           <div className="exs">
             {items.map((x, i) => (
               <div key={i}>
@@ -407,7 +407,7 @@ export function Train() {
         (doneSets(session) ? (
           <Confirm title="Закончить тренировку?" text={`Сохраним ${setsText(doneSets(session))} из ${setsIn(items)}.`} yes="Закончить" no="Продолжить тренировку" onYes={act.finish} onClose={close} />
         ) : (
-          <Confirm title="Выйти без записи?" text="Вы ещё не записали ни одного подхода." yes="Выйти" no="Продолжить тренировку" onYes={act.drop} onClose={close} />
+          <Confirm title="Выйти без записи?" text="Ни одного подхода ещё не записано." yes="Выйти" no="Продолжить тренировку" onYes={act.drop} onClose={close} />
         ))}
       <Forgotten session={session} />
     </div>

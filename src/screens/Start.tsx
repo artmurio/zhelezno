@@ -62,14 +62,14 @@ export function Start() {
   const [open, setOpen] = useState<PresetProgram | null>(null)
   return (
     <div className="scr">
-      <main style={{ paddingBottom: 32 }}>
+      <main style={chosen ? { paddingBottom: 32 } : undefined}>
         {chosen && (
           <button className="round back" onClick={() => back('/program')} aria-label="Назад">
             <Icon name="back" />
           </button>
         )}
         <div className="head">
-          <h1 style={chosen ? { paddingTop: 10 } : undefined}>Выберите программу</h1>
+          <h1 style={chosen ? { paddingTop: 10 } : undefined}>Выбери программу</h1>
           <p style={{ marginTop: 6 }}>Упражнения и дни потом можно поменять.</p>
         </div>
         <div style={{ marginTop: 18 }}>
@@ -95,6 +95,13 @@ export function Start() {
           </button>
         )}
       </main>
+      {!chosen && (
+        <div className="foot">
+          <button className="btn" onClick={() => go('/exercises')}>
+            Смотреть упражнения
+          </button>
+        </div>
+      )}
       {open && <Preview preset={open} onClose={() => setOpen(null)} />}
     </div>
   )

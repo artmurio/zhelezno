@@ -70,7 +70,7 @@ export function Record({ record }: { record: WorkoutRecord }) {
           )}
         </div>
         <h2 className="sec">Подходы</h2>
-        <p className="sub">Ошиблись? Нажмите на подход и исправьте</p>
+        <p className="sub">Ошибка? Нажми на подход и исправь</p>
         <div className="exs">
           {record.done.map(({ ex, sets }, at) => (
             <div className="did" key={at}>

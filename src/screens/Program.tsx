@@ -25,7 +25,7 @@ export function Program() {
         <div className="head">
           <h1>Программа</h1>
         </div>
-        <p className="sub">{program.length ? `${workoutsText(days)} в неделю` : 'Тренировок нет. Добавьте первую.'}</p>
+        <p className="sub">{program.length ? `${workoutsText(days)} в неделю` : 'Тренировок нет. Добавь первую.'}</p>
         {inWeekOrder(program).map((w) => (
           <button key={w.id} className="card tr" onClick={() => go(`/program/${w.id}`)}>
             <div className="hd">
@@ -53,7 +53,7 @@ export function Program() {
       {adding && (
         <Sheet label="Добавить тренировку" onClose={() => setAdding(false)}>
           <h2>Добавить тренировку</h2>
-          <p>Выберите готовую или соберите свою</p>
+          <p>Выбери готовую или собери свою</p>
           <div className="exs">
             {readyDays.map(({ title, rows }) => (
               <button key={title} onClick={() => add(title, rows)}>

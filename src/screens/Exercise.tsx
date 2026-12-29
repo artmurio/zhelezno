@@ -72,7 +72,7 @@ export function Exercise({ id }: { id: string }) {
         {e.mistakes.length > 0 && (
           <>
             <h2 className="sec">Частые ошибки</h2>
-            <p className="sub">Нажмите на ошибку, чтобы её увидеть</p>
+            <p className="sub">Нажми на ошибку, чтобы её увидеть</p>
             <div className="wrap" role="group" aria-label="Частые ошибки">
               {e.mistakes.map((m) => (
                 <button key={m.id} aria-pressed={mistake?.id === m.id} onClick={() => {
