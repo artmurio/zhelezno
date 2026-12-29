@@ -7,3 +7,4 @@ playwright-report
 design
 *.local
 .env*
+.wrangler

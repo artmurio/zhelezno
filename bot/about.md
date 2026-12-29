@@ -31,13 +31,7 @@ Shown in the bot's profile and next to its link. BotFather: Edit Bot, Edit About
 
 ## Welcome message
 
-The answer to /start. Needs something that sends it, so it waits for a server. Picture: `welcome.png`. Button under the message: «Открыть Железно», opens the Mini App.
-
-Привет! Здесь можно посмотреть, как правильно делать упражнения в зале.
-
-Открой «Упражнения» и найди нужное. Модель покажет движение, её можно покрутить и приблизить. Там же видно, какие мышцы работают и каких ошибок избегать.
-
-А если хочешь записывать веса и повторы, тут есть и дневник тренировок.
+The answer to /start, sent by `worker.js`, the text is there. Animation: `public/welcome.mp4`. Buttons: «Открыть Железно», «Канал автора», «Задать вопрос».
 
 ## О приложении
 

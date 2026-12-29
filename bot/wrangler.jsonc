@@ -1,0 +1,17 @@
+{
+  // The bot on Cloudflare Workers, free plan. Deploy: node scripts/bot-deploy.mjs
+  "name": "zhelezno-bot",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "public" },
+  "durable_objects": { "bindings": [{ "name": "BOT", "class_name": "Bot" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Bot"] }],
+  "vars": {
+    "APP_URL": "https://artmurio.github.io/zhelezno/",
+    // A separate invite link, so the channel shows how many people came from the bot.
+    "CHANNEL_URL": "https://t.me/+Ea5GILDA5PllZDFi"
+  }
+  // Secrets, set by the deploy script: BOT_TOKEN, WEBHOOK_SECRET, OWNER_ID
+}

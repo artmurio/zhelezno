@@ -70,7 +70,7 @@ export function Editor({ workout }: { workout: Workout }) {
             </li>
           ))}
         </ul>
-        <button className="btn gr gap" onClick={() => setOpen({ kind: 'add' })}>
+        <button className="btn gap" onClick={() => setOpen({ kind: 'add' })}>
           Добавить упражнение
         </button>
         <button className="txt" onClick={() => setOpen({ kind: 'delete' })}>

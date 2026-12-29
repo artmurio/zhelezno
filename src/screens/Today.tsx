@@ -97,7 +97,7 @@ export function Today() {
                 <div className="in">
                   <h2>{record.title}</h2>
                   <p>Тренировка записана</p>
-                  <button className="btn gr" onClick={() => go(`/record/${record.id}`)}>
+                  <button className={`btn ${done.length > 1 ? 'gr' : ''}`} onClick={() => go(`/record/${record.id}`)}>
                     Открыть запись
                   </button>
                 </div>
@@ -127,7 +127,7 @@ export function Today() {
               <h2>{ready.length ? 'День отдыха' : 'Программа пуста'}</h2>
               <p>{ready.length ? 'По программе тренировки нет.' : 'Добавь тренировку, и она появится здесь.'}</p>
               {!running && (
-                <button className="btn gr" onClick={() => (ready.length ? setChoosing(true) : go('/program', { replace: true }))}>
+                <button className={`btn ${ready.length ? 'gr' : ''}`} onClick={() => (ready.length ? setChoosing(true) : go('/program', { replace: true }))}>
                   {ready.length ? 'Выбрать тренировку' : 'Открыть программу'}
                 </button>
               )}

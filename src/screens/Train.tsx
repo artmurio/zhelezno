@@ -373,8 +373,8 @@ export function Train() {
             Закончить тренировку
           </button>
           <div className="stick">
-            <button className="btn gr" onClick={close}>
-              Закрыть
+            <button className="btn" onClick={close}>
+              Продолжить тренировку
             </button>
           </div>
         </Sheet>

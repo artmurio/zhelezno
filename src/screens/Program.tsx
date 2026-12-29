@@ -42,7 +42,7 @@ export function Program() {
             <p>{w.items.length ? `${exercisesText(w.items.length)}, ${setsText(setsIn(w.items))}, ~${minutes(w.items)} мин` : 'Нет упражнений'}</p>
           </button>
         ))}
-        <button className="btn gr gap" onClick={() => setAdding(true)}>
+        <button className="btn gap" onClick={() => setAdding(true)}>
           Добавить тренировку
         </button>
         <button className="btn gr gap" onClick={() => go('/start')}>
