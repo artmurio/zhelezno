@@ -1,18 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { exercise, muscleName, poster } from '../data'
-import type { ExercisePlayer, Mistake } from '../player'
-
-/** One canvas for the whole app: an iPhone allows only a few. The 3D code loads separately, it is heavier than everything else. */
-let shared: Promise<ExercisePlayer> | undefined
-/** Who is listening for taps on muscles. */
-let onPick = (_: number) => {}
-const player = () =>
-  (shared ??= import('../player')
-    .then(({ ExercisePlayer }) => new ExercisePlayer(document.createElement('canvas'), { data: './data', accent: 0xff4a30, onMuscle: (muscle) => onPick(muscle) }))
-    .catch((error) => {
-      shared = undefined
-      throw error
-    }))
+import type { Mistake } from '../player'
+import { useModel } from './model'
+import { Retry } from './Retry'
 
 interface Props {
   id: string
@@ -24,43 +14,13 @@ interface Props {
 
 /** A live figure: one finger turns it, two zoom, a tap shows a muscle. A picture stands in until 3D loads. */
 export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
-  const box = useRef<HTMLDivElement>(null)
-  const current = useRef<ExercisePlayer>(null)
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let left = false
-    const place = box.current!
-    const e = exercise(id)
-    setState('loading')
-    const show = async () => {
-      const it = await player()
-      if (left) return
-      const { canvas } = it
-      canvas.setAttribute('role', 'img')
-      canvas.setAttribute('aria-label', `${e.name} в 3D. Потяни, чтобы повернуть, нажми на мышцу, чтобы узнать название.`)
-      canvas.style.visibility = 'hidden'
-      place.append(canvas)
-      const done = await it.load(id, 'male', e.muscles.map((m) => m.share))
-      if (left || !done) return
-      it.play()
-      canvas.style.visibility = ''
-      current.current = it
-      setState('ready')
-    }
-    show().catch((error) => {
-      if (left) return
-      console.error(error)
-      setState('failed')
-    })
-    return () => {
-      left = true
-      current.current?.pause()
-      current.current = null
-      place.querySelector('canvas')?.remove()
-    }
-  }, [id, attempt])
+  const e = exercise(id)
+  const { box, current, state, retry } = useModel({
+    id,
+    label: `${e.name} в 3D. Потяни, чтобы повернуть, нажми на мышцу, чтобы узнать название.`,
+    opacity: e.muscles.map((m) => m.share),
+    onMuscle: useCallback((hit: number) => !mistake && onMuscle(hit === muscle ? 0 : hit), [mistake, muscle, onMuscle]),
+  })
 
   useEffect(() => {
     if (state === 'ready') current.current?.compare(mistake)
@@ -69,11 +29,6 @@ export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
   useEffect(() => {
     if (state === 'ready') current.current?.select(muscle)
   }, [state, muscle])
-
-  useEffect(() => {
-    onPick = (hit) => !mistake && onMuscle(hit === muscle ? 0 : hit)
-    return () => void (onPick = () => {})
-  }, [mistake, muscle, onMuscle])
 
   useEffect(() => {
     // Two fingers zoom the figure instead of moving the page.
@@ -89,14 +44,10 @@ export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
       {state !== 'ready' && <img key={id} src={poster(id)} alt="" />}
       {!!muscle && !mistake && (
         <p className="what" role="status">
-          {muscleName(exercise(id).muscles[muscle - 1].name)}
+          {muscleName(e.muscles[muscle - 1].name)}
         </p>
       )}
-      {state === 'failed' && (
-        <button className="retry" onClick={() => setAttempt(attempt + 1)}>
-          Модель не загрузилась. Повторить
-        </button>
-      )}
+      {state === 'failed' && <Retry onClick={retry} />}
     </div>
   )
 }

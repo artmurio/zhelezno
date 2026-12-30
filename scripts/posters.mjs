@@ -11,7 +11,7 @@ import { createServer } from 'vite'
 const root = resolve(import.meta.dirname, '..')
 mkdirSync(join(root, 'public/posters'), { recursive: true })
 const file = (id) => join(root, `public/posters/${id}.webp`)
-const jobs = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8')).filter((e) => !existsSync(file(e.id)))
+const jobs = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8')).concat({ id: 'body', muscles: [] }).filter((e) => !existsSync(file(e.id)))
 const count = jobs.length
 const server = await (await createServer({ root, server: { port: 5199 } })).listen()
 const browser = await chromium.launch({ channel: 'chrome' })

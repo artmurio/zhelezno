@@ -559,3 +559,68 @@ test('inside Telegram: changes from another device arrive, a broken copy is repa
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect.poll(async () => (await page.clock.runFor(1000), cloud.program)).toBe(good)
 })
+
+test('muscle map: a tap finds exercises, progress shows the week', async ({ page }) => {
+  const id = now.getTime() - day
+  await seed(page, [...past, { id, title: 'Грудь', seconds: 2400, done: [{ ex: 'barbell-bench-press', sets: Array.from({ length: 8 }, () => [60, 8]) }, { ex: 'barbell-squat', sets: [[80, 5], [80, 5]] }] }])
+  await page.goto('/')
+  await button(page, 'Упражнения', true).tap()
+  const canvas = page.locator('.map canvas')
+  await expect(canvas).toHaveCSS('visibility', 'visible', { timeout: 20_000 })
+  await page.clock.runFor(1000)
+  await look(page, 'map')
+  const tap = async (x: number, y: number) => {
+    const box = (await canvas.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2 + x * box.height, box.y + y * box.height)
+    await page.clock.runFor(600)
+  }
+  await tap(0.05, 0.27)
+  await expect(page.locator('.map .what')).toHaveText('Грудь')
+  await expect(button(page, 'Грудь', true)).toHaveAttribute('aria-pressed', 'true')
+  await look(page, 'map-chest')
+  await tap(0.05, 0.27)
+  await expect(page.getByRole('status')).toHaveText('674 упражнения')
+  // The back group turns the body, a tap there picks one muscle of the group.
+  await button(page, 'Спина', true).tap()
+  await page.clock.runFor(1000)
+  await look(page, 'map-back')
+  await tap(0.065, 0.385)
+  await expect(page.locator('.map .what')).toHaveText('Широчайшие')
+  await look(page, 'map-lats')
+  // Up and down scrolls the list, sideways turns the body.
+  const main = page.locator('main')
+  const box = (await canvas.boundingBox())!
+  const touch = await page.context().newCDPSession(page)
+  const drag = async (dx: number, dy: number) => {
+    const [x, y] = [box.x + box.width / 2, box.y + box.height * 0.8]
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.clock.runFor(300)
+  }
+  await drag(90, 0)
+  expect(await main.evaluate((e) => e.scrollTop)).toBe(0)
+  await look(page, 'map-turned')
+  await drag(0, -120)
+  expect(await main.evaluate((e) => e.scrollTop)).toBeGreaterThan(50)
+
+  await button(page, 'Прогресс', true).tap()
+  await expect(canvas).toHaveCSS('visibility', 'visible', { timeout: 20_000 })
+  await canvas.scrollIntoViewIfNeeded()
+  await main.evaluate((e) => e.scrollBy(0, 160))
+  await page.clock.runFor(1000)
+  const row = (name: string) => page.locator('.load dl div').filter({ hasText: name }).locator('dd')
+  await expect(row('Грудь')).toHaveText('8 подходов')
+  await expect(row('Ноги')).toHaveText('2 подхода')
+  await expect(row('Руки')).toHaveText('косвенно')
+  await expect(row('Пресс')).toHaveText('отдых')
+  await look(page, 'load')
+  await tap(0.05, 0.27)
+  await expect(page.getByRole('status')).toHaveText('Грудь: 8 подходов')
+  await button(page, 'Повернуть другой стороной').tap()
+  await page.clock.runFor(1000)
+  await look(page, 'load-back')
+  await button(page, 'Нагрузка: прошлая неделя').tap()
+  await expect(row('Спина')).toHaveText('2 подхода')
+  await expect(row('Грудь')).toHaveText('отдых')
+})

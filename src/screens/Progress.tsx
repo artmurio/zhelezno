@@ -7,6 +7,7 @@ import type { History } from '../core/types'
 import { exercise } from '../data'
 import { go } from '../router'
 import { Icon } from '../ui/Icon'
+import { Load } from '../ui/Load'
 import { Tabs } from '../ui/Tabs'
 import { Tile } from '../ui/Tile'
 import { mainText, unitText, valueText } from '../ui/words'
@@ -113,6 +114,7 @@ export function Progress() {
         {history.length > 0 && (
           <>
             <Calendar history={history} />
+            <Load history={history} />
             <Lifted history={history} />
             <h2 className="sec">Последние результаты</h2>
             <ul className="list">

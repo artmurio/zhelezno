@@ -1,35 +1,48 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { exercisesText } from '../core/format'
-import { exercises, groups } from '../data'
-import { inGroup, search } from '../data/search'
+import { exercises, groups, muscleName } from '../data'
+import { inGroup, search, trains } from '../data/search'
 import { go } from '../router'
+import { Body } from '../ui/Body'
 import { Gear } from '../ui/Gear'
 import { Tabs } from '../ui/Tabs'
 import { Tile } from '../ui/Tile'
 import { aboutText } from '../ui/words'
 
 const all = 'Все'
-const start = { query: '', group: all, gear: '' }
+const start = { query: '', group: all, muscle: '', gear: '' }
+/** Muscles that are seen from behind. */
+const behind = ['Upper Back', 'Lats', 'Lower Back', 'Traps', 'Rear Delts', 'Triceps', 'Glutes', 'Hamstrings', 'Calves']
 /** The filter and the scroll position last while the app is open, so returning from an exercise lands in the same place. */
 const kept = { filter: start, scroll: 0 }
 
 export function Exercises() {
   const [filter, setFilter] = useState(kept.filter)
   const list = useRef<HTMLElement>(null)
-  const { query, group, gear } = filter
+  const chips = useRef<HTMLDivElement>(null)
+  const { query, group, muscle, gear } = filter
+  const [side, setSide] = useState(() => ({ back: muscle ? behind.includes(muscle) : group === 'Спина' }))
   const typed = !!query.trim()
   useLayoutEffect(() => {
     list.current!.scrollTop = kept.scroll
   }, [])
+  useLayoutEffect(() => {
+    chips.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [group])
   const change = (patch: Partial<typeof start>) => {
-    kept.filter = { ...filter, ...patch }
+    kept.filter = { ...kept.filter, ...patch }
     setFilter(kept.filter)
     list.current!.scrollTop = 0
   }
+  const pick = useCallback((name: string) => {
+    const again = kept.filter.muscle === name
+    change({ muscle: again ? '' : name, group: again ? all : groups.find((g) => g.muscles.includes(name))!.title })
+  }, [])
+  const lit = muscle ? [muscle] : (groups.find((g) => g.title === group)?.muscles ?? [])
   const found = search(
     query,
     // A typed query searches everywhere, as in the exercise picker.
-    exercises.filter((e) => (typed || inGroup(e, group)) && (!gear || e.gear === gear)),
+    exercises.filter((e) => (typed || (muscle ? trains(e, muscle) : inGroup(e, group))) && (!gear || e.gear === gear)),
   )
   return (
     <div className="scr">
@@ -37,9 +50,12 @@ export function Exercises() {
         <h1>Упражнения</h1>
         <input className="search" type="search" value={query} onChange={(e) => change({ query: e.target.value })} placeholder="Название, мышца или инвентарь" aria-label="Поиск упражнения" enterKeyHint="search" autoCorrect="off" />
         {!typed && (
-          <div className="chips" role="group" aria-label="Мышцы">
+          <div className="chips" ref={chips} role="group" aria-label="Мышцы">
             {[all, ...groups.map((g) => g.title)].map((name) => (
-              <button key={name} aria-pressed={name === group} onClick={() => change({ group: name })}>
+              <button key={name} aria-pressed={name === group} onClick={() => {
+                  change({ group: name, muscle: '' })
+                  setSide({ back: name === 'Спина' })
+                }}>
                 {name}
               </button>
             ))}
@@ -47,6 +63,12 @@ export function Exercises() {
         )}
       </header>
       <main ref={list} onScroll={(e) => (kept.scroll = e.currentTarget.scrollTop)}>
+        {!typed && (
+          <div className="stage map">
+            <Body levels={Object.fromEntries(lit.map((name) => [name, 1]))} side={side} onMuscle={pick} />
+            <p className="what">{muscle ? muscleName(muscle) : 'Нажми на мышцу'}</p>
+          </div>
+        )}
         <Gear found={exercisesText(found.length)} value={gear} onChange={(gear) => change({ gear })} />
         <div className="exs many">
           {found.map((e) => (

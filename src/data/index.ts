@@ -72,6 +72,8 @@ const muscleNames: Record<string, string> = {
   Triceps: 'Трицепс',
   'Upper Back': 'Верх спины',
 }
+/** All muscles, in the order of the muscle map. */
+export const muscles = Object.keys(muscleNames)
 export const muscleName = (name: string) => muscleNames[name] ?? name
 
 const gearNames: Record<string, string> = {

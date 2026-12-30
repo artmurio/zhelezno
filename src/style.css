@@ -292,3 +292,16 @@ main>.top:has(>.round+.pill){padding:0}
 /* Telegram draws its own back button in the header. */
 .tg .back{display:none}
 .top>.pill:last-child{margin-left:auto}
+/* the muscle map: a finger moving sideways turns it, up or down scrolls the page */
+.stage.map{height:clamp(200px,38dvh,320px);margin-top:10px;touch-action:pan-y}
+.stage .what{position:absolute;left:10px;top:10px;padding:8px 14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500;color:var(--ink);max-width:36%;line-height:1.25;pointer-events:none}
+.map .flip{position:absolute;right:10px;bottom:10px;z-index:1}
+.load{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.load .fig{position:relative;height:276px;border-radius:14px;background:var(--soft);overflow:hidden}
+.load .flip{top:8px;right:8px;bottom:auto}
+.load dl{display:grid;align-content:space-between}
+.load dl div{padding:5px 0}
+.load dt{font-size:13px;color:var(--dim)}
+.load dd{color:var(--dim)}
+.load dd.n{color:var(--ink);letter-spacing:-.01em}
+.pan>.what{margin-top:12px;min-height:42px}

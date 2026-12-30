@@ -1,4 +1,4 @@
-import { exercise } from '../data'
+import { exercise, isCardio } from '../data'
 import { addDays, sameDay, startOfWeek } from './dates'
 import type { DoneSet, History, WorkoutRecord } from './types'
 
@@ -95,6 +95,33 @@ export function weeks(history: History, now: number, amount = 8): Week[] {
     const kg = history.filter((r) => r.id >= start.getTime() && r.id < end).reduce((sum, r) => sum + volume(r), 0)
     return { start, kg }
   })
+}
+
+export interface Work {
+  /** Sets where the muscle does most of the work. */
+  main: number
+  /** Sets where it helps another muscle. Running and the like count here. */
+  help: number
+  /** Main and helping sets together, by the share of the muscle. */
+  load: number
+}
+
+/** What each muscle did during the week that starts on this day. */
+export function muscleWork(history: History, start: Date): Record<string, Work> {
+  const end = addDays(start, 7).getTime()
+  const work: Record<string, Work> = {}
+  for (const { id, done } of history) {
+    if (id < start.getTime() || id >= end) continue
+    for (const { ex, sets } of done) {
+      const e = exercise(ex)
+      e.muscles.forEach(({ name, share }, i) => {
+        const muscle = (work[name] ??= { main: 0, help: 0, load: 0 })
+        muscle[i || isCardio(e) ? 'help' : 'main'] += sets.length
+        muscle.load += sets.length * share
+      })
+    }
+  }
+  return work
 }
 
 /** All exercises in the history, the latest first. */

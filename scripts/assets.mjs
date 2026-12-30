@@ -48,3 +48,4 @@ for (const file of files) {
 }
 writeFileSync(join(root, 'src/data/catalog.json'), '[\n' + catalog.map((e) => JSON.stringify(e)).join(',\n') + '\n]\n')
 console.log(`${catalog.length} exercises, ${files.size} files`)
+await import('./body.mjs')

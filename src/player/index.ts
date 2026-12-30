@@ -74,7 +74,7 @@ export class ExercisePlayer {
   private running = true
   private weights: Weights = { good: 1 }
   private change: { from: Weights; to: string; time: number } | null = null
-  private move: { from: View; to: View; time: number } | null = null
+  private move: { from: View; to: View; time: number; turn?: number } | null = null
   private home: View | null = null
   private opacity: number[] = []
   private muscle = 0
@@ -193,7 +193,13 @@ export class ExercisePlayer {
     this.opacity = opacity.map((o) => 0.8 * o)
     this.draw()
     this.home = this.whole(clip.header.camera)
-    this.controls.autoRotate = !still()
+    // The muscle map turns only sideways, so that a finger moving up or down scrolls the page.
+    const map = Boolean(clip.header.muscles)
+    this.controls.autoRotate = !map && !still()
+    this.controls.enableZoom = !map
+    this.controls.minPolarAngle = map ? Math.PI / 2 - 0.02 : 0
+    this.controls.maxPolarAngle = map ? Math.PI / 2 - 0.02 : Math.PI
+    this.canvas.style.touchAction = map ? 'pan-y' : 'none'
     this.look(this.home)
     this.repaint()
     this.wake()
@@ -221,6 +227,23 @@ export class ExercisePlayer {
   select(muscle: number) {
     this.muscle = muscle
     this.repaint()
+    this.wake()
+  }
+
+  /** Colour the muscles of the map, each from 0 to 1. */
+  shade(levels: number[]) {
+    this.opacity = levels.map((level) => 0.8 * level)
+    this.repaint()
+    this.wake()
+  }
+
+  /** Turn the map with its front or back to the viewer, or to the side that is hidden now. */
+  turn(back = this.camera.position.z > this.controls.target.z) {
+    if (!this.home) return
+    const from = this.camera.position.clone().sub(this.controls.target)
+    const angle = (back ? Math.PI : 0) - Math.atan2(from.x, from.z)
+    this.go({ ...this.home, from: this.home.from.clone().applyAxisAngle(up, back ? Math.PI : 0) })
+    if (this.move) this.move.turn = Math.atan2(Math.sin(angle), Math.cos(angle))
     this.wake()
   }
 
@@ -395,7 +418,7 @@ export class ExercisePlayer {
         const t = ease(Math.min(1, move.time / 0.44))
         this.look({
           target: move.from.target.clone().lerp(move.to.target, t),
-          from: move.from.from.clone().lerp(move.to.from, t).normalize(),
+          from: move.turn === undefined ? move.from.from.clone().lerp(move.to.from, t).normalize() : move.from.from.clone().applyAxisAngle(up, move.turn * t),
           distance: move.from.distance + (move.to.distance - move.from.distance) * t,
         })
         if (t === 1) this.move = null

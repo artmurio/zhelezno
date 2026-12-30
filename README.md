@@ -27,7 +27,7 @@ A push to `main` publishes the app to GitHub Pages.
 - `bot`: texts for the bot.
 
 To add an exercise, add a line to `src/data/exercises.tsv`, run
-`node scripts/assets.mjs <catalog.json> <data folder>` on the set from [gymapp](https://github.com/gaurav4123/gymapp), then `npm run posters`.
+`node scripts/assets.mjs <catalog.json> <data folder>` on the set from [gymapp](https://github.com/gaurav4123/gymapp), then `npm run posters`. The same script rebuilds the muscle map (`scripts/body.mjs`), which joins the muscles marked in all the exercises.
 
 ## Credits
 

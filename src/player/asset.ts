@@ -40,6 +40,8 @@ export interface ClipHeader extends Header {
   bounds?: [Vec3, Vec3]
   camera: Framing
   guides?: Record<string, Framing>
+  /** The muscle map: a body that stands still, with these muscles marked. */
+  muscles?: string[]
 }
 
 export interface RigHeader extends Header {

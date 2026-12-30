@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { exercise, exercises, gears, groups, muscleName, similar, weightsFor } from '../data'
-import { inGroup, search } from '../data/search'
+import { exercise, exercises, gears, groups, muscleName, muscles, similar, weightsFor } from '../data'
+import { inGroup, search, trains } from '../data/search'
 import { programs, readyDays, toItems } from '../data/programs'
-import { weekRange } from './dates'
+import { startOfWeek, weekRange } from './dates'
 import { clock, load, setsText, spent } from './format'
 import { load as fetchAll, merge, reconcile, save, type Cloud, type Kind } from './cloud'
-import { bestValue, changeRecord, latestWins, trend, volume, weeks, wins } from './history'
+import { bestValue, changeRecord, latestWins, muscleWork, trend, volume, weeks, wins } from './history'
 import { fromPreset, inWeekOrder, minutes, moveItem, toggleDay, workoutOn } from './program'
 import * as S from './session'
 import type { History, Workout, WorkoutRecord } from './types'
@@ -237,6 +237,25 @@ describe('program', () => {
 
 it('estimates a run by its own time', () => expect(minutes([{ ex: 'treadmill-run', sets: 1, reps: 1800, rest: 90 }])).toBe(30))
 
+it('counts the work of each muscle during one week', () => {
+  const sets = (n: number): [number, number][] => Array.from({ length: n }, () => [60, 8])
+  const week = startOfWeek(T)
+  const history: History = [
+    { id: week.getTime() - 1, title: '', seconds: 60, done: [{ ex: 'barbell-bench-press', sets: sets(5) }] },
+    { id: week.getTime(), title: '', seconds: 60, done: [{ ex: 'barbell-bench-press', sets: sets(3) }, { ex: 'treadmill-run', sets: [[0, 1800]] }] },
+    { id: T, title: '', seconds: 60, done: [{ ex: 'barbell-bench-press', sets: sets(1) }] },
+  ]
+  const work = muscleWork(history, week)
+  expect(work.Chest).toEqual({ main: 4, help: 0, load: 4 })
+  expect(work.Triceps.main).toBe(0)
+  expect(work.Triceps.help).toBe(4)
+  expect(work.Triceps.load).toBeCloseTo(2.4)
+  // Running is not a set for the legs, but they did work.
+  expect(Object.values(work).reduce((sum, w) => sum + w.main, 0)).toBe(4)
+  expect(work[exercise('treadmill-run').muscles[0].name].help).toBe(1)
+  expect(work.Lats).toBeUndefined()
+})
+
 it('writes numbers the Russian way', () => {
   expect([spent(59), spent(3900)]).toEqual(['0 мин', '1 ч 05 мин'])
   expect([1, 2, 5, 11, 21, 112].map(setsText)).toEqual(['1 подход', '2 подхода', '5 подходов', '11 подходов', '21 подход', '112 подходов'])
@@ -258,6 +277,13 @@ describe('exercise search', () => {
       for (const m of e.muscles) expect(muscleName(m.name)).toMatch(/[а-я]/)
     }
   })
+  it('the muscle map has every muscle, and a tap on any of them finds exercises', () => {
+    // scripts/body.mjs marks them in this order.
+    expect(muscles).toEqual([...new Set(exercises.flatMap((e) => e.muscles.map((m) => m.name)))].sort())
+    expect(groups.flatMap((g) => g.muscles).sort()).toEqual(muscles)
+    for (const name of muscles) expect(exercises.filter((e) => trains(e, name)).length, name).toBeGreaterThan(0)
+  })
+
   it('running is not offered instead of squats', () => {
     expect(similar('barbell-squat').map((e) => e.id)).not.toContain('treadmill-run')
     expect(similar('treadmill-run').length).toBeGreaterThan(0)

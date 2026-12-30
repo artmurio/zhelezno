@@ -21,3 +21,6 @@ export function inGroup(e: Exercise, title: string) {
   if (!group) return true
   return isCardio(e) ? group.title === 'Кардио' : group.muscles.includes(e.muscles[0].name)
 }
+
+/** Exercises where this muscle does most of the work. */
+export const trains = (e: Exercise, muscle: string) => !isCardio(e) && e.muscles[0].name === muscle
