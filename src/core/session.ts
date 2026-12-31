@@ -1,5 +1,5 @@
 import { exercise, firstAmount, isCardio, sameAmount } from '../data'
-import { bestValue, lastSets, mainValue } from './history'
+import { bestValue, entries, lastSets, mainValue } from './history'
 import type { DoneSet, History, Item, Session, Workout, WorkoutRecord } from './types'
 
 /** Every function returns a new workout and never reads the clock: the caller passes the time. */
@@ -31,6 +31,31 @@ function offer(s: Session, history: History): [kg: number | null, reps: number] 
   // The weight went up or down last time and today follows it so far: offer the next step, weight and reps together.
   const step = last[here.length] as DoneSet | undefined
   return step && step[0] !== done[0] && here.every(([kg], k) => kg === last[k][0]) ? step : done
+}
+
+export type Advice =
+  /** Every set reached the planned reps: time for the next weight. */
+  | { kind: 'more'; kg: number }
+  /** Some sets fell short: the same weight until all of them reach the plan. */
+  | { kind: 'same'; kg: number; reps: number }
+  /** The next weight is a big jump: first a couple of reps more with this one. */
+  | { kind: 'reps'; kg: number; reps: number }
+
+/** After a break this long the old weight is enough of a task. */
+const longBreak = 21 * 864e5
+
+/** What weight to take today, judging by the previous workout. Only for the first set and only when all sets had the same weight. */
+export function advise(s: Session, history: History, now: number): Advice | null {
+  const { ex, sets, reps } = s.items[s.at]
+  const { unit, step } = exercise(ex)
+  const last = entries(history, ex).at(-1)
+  if (unit !== 'kg' || s.log[s.at].length || !last || now - last.time > longBreak) return null
+  const kg = last.sets[0][0]
+  if (!kg || last.sets.length < sets || last.sets.some((set) => set[0] !== kg)) return null
+  const least = Math.min(...last.sets.map((set) => set[1]))
+  if (least < reps) return { kind: 'same', kg, reps }
+  const enough = step > 0.1 * kg ? reps + 2 : reps
+  return least < enough ? { kind: 'reps', kg, reps: enough } : { kind: 'more', kg: Math.round((kg + step) * 100) / 100 }
 }
 
 /** Fills in weight and reps. Resets the countdown. */

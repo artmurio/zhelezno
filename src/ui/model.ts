@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSex } from '../core/store'
+import { sexFor } from '../data'
 import type { ExercisePlayer } from '../player'
 
 /** One canvas for the whole app: an iPhone allows only a few. The 3D code loads separately, it is heavier than everything else. */
@@ -29,6 +31,7 @@ export function useModel({ id, label, opacity, still, onMuscle }: Options) {
   const current = useRef<ExercisePlayer>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const sex = sexFor(id, useSex())
 
   useEffect(() => {
     let left = false
@@ -42,7 +45,7 @@ export function useModel({ id, label, opacity, still, onMuscle }: Options) {
       canvas.setAttribute('aria-label', label)
       canvas.style.visibility = 'hidden'
       place.append(canvas)
-      const done = await it.load(id, 'male', opacity)
+      const done = await it.load(id, sex, opacity)
       if (left || !done) return
       if (still) it.pause()
       else it.play()
@@ -61,12 +64,12 @@ export function useModel({ id, label, opacity, still, onMuscle }: Options) {
       current.current = null
       place.querySelector('canvas')?.remove()
     }
-  }, [id, attempt])
+  }, [id, sex, attempt])
 
   useEffect(() => {
     onPick = onMuscle
     return () => void (onPick = () => {})
   }, [onMuscle])
 
-  return { box, current, state, retry: () => setAttempt(attempt + 1) }
+  return { box, current, state, sex, retry: () => setAttempt(attempt + 1) }
 }

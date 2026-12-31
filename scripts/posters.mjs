@@ -9,9 +9,11 @@ import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 
 const root = resolve(import.meta.dirname, '..')
-mkdirSync(join(root, 'public/posters'), { recursive: true })
-const file = (id) => join(root, `public/posters/${id}.webp`)
-const jobs = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8')).concat({ id: 'body', muscles: [] }).filter((e) => !existsSync(file(e.id)))
+mkdirSync(join(root, 'public/posters/female'), { recursive: true })
+const file = (id, sex) => join(root, `public/posters/${sex === 'female' ? 'female/' : ''}${id}.webp`)
+const jobs = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8')).concat({ id: 'body', muscles: [] })
+  .flatMap((e) => (e.maleOnly ? ['male'] : ['male', 'female']).map((sex) => ({ ...e, sex })))
+  .filter((e) => !existsSync(file(e.id, e.sex)))
 const count = jobs.length
 const server = await (await createServer({ root, server: { port: 5199 } })).listen()
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -30,9 +32,9 @@ async function work() {
     await new Promise((done) => setTimeout(done, 300))
   })
   for (let e = jobs.pop(); e; e = jobs.pop()) {
-    const url = await page.evaluate(async ({ id, muscles }) => {
+    const url = await page.evaluate(async ({ id, sex, muscles }) => {
       const { player } = window
-      await player.load(id, 'male', muscles.map((m) => m.share))
+      await player.load(id, sex, muscles.map((m) => m.share))
       player.seek(Math.round(player.frames * 0.3))
       const view = player.home
       const shot = document.createElement('canvas')
@@ -51,9 +53,9 @@ async function work() {
       }
       return shot.toDataURL('image/png')
     }, e)
-    const png = join(temp, `${e.id}.png`)
+    const png = join(temp, `${e.id}-${e.sex}.png`)
     writeFileSync(png, Buffer.from(url.split(',')[1], 'base64'))
-    await promisify(execFile)('cwebp', ['-quiet', '-q', '82', png, '-o', file(e.id)])
+    await promisify(execFile)('cwebp', ['-quiet', '-q', '82', png, '-o', file(e.id, e.sex)])
   }
 }
 await Promise.all([work(), work(), work()])

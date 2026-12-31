@@ -1,6 +1,6 @@
-import type { History, Program, WorkoutRecord } from './types'
+import type { History, Program, Sex, WorkoutRecord } from './types'
 
-/** Everything worth keeping, one entry for the program and one for each finished workout. */
+/** Everything worth keeping: the program, each finished workout, the figure and the favourites. */
 export type Items = Record<string, string>
 
 /** Key-value storage of Telegram. Values are limited to 4096 characters. */
@@ -11,22 +11,39 @@ export interface Cloud {
   remove: (keys: string[]) => Promise<void>
 }
 
-export function toItems(program: Program | null, history: History): Items {
+export interface Kept {
+  program: Program | null
+  history: History
+  sex: Sex | null
+  likes: string[] | null
+}
+
+export function toItems({ program, history, sex, likes }: Kept): Items {
   const items: Items = {}
   if (program) items.program = JSON.stringify(program)
+  if (sex) items.sex = JSON.stringify(sex)
+  if (likes) items.likes = JSON.stringify(likes)
   for (const record of history) items[`h_${record.id}`] = JSON.stringify(record)
   return items
 }
 
-export function fromItems(items: Items): { program: Program | null; history: History } {
+export function fromItems(items: Items): Kept {
   const history = Object.keys(items)
     .filter((key) => key.startsWith('h_'))
     .map((key) => JSON.parse(items[key]) as WorkoutRecord)
     .sort((a, b) => a.id - b.id)
-  return { program: items.program ? JSON.parse(items.program) : null, history }
+  const read = (key: string) => (items[key] ? JSON.parse(items[key]) : null)
+  return { program: read('program'), history, sex: read('sex'), likes: read('likes') }
 }
 
 const keysOf = (...all: Items[]) => new Set(all.flatMap((items) => Object.keys(items)))
+
+/** Favourites added on either side stay, those removed on either side go. */
+function mergeLikes(base = '[]', local: string, remote: string) {
+  const [was, mine, theirs] = [base, local, remote].map((text) => JSON.parse(text) as string[])
+  const all = [...new Set([...mine, ...theirs])]
+  return JSON.stringify(all.filter((id) => !was.includes(id) || (mine.includes(id) && theirs.includes(id))))
+}
 
 /**
  * `base` is what both sides had after the last sync. Whoever changed an entry wins, the phone wins over the cloud.
@@ -37,7 +54,8 @@ export function merge(base: Items, local: Items, remote: Items): Items {
   const first = !Object.keys(base).length
   for (const key of keysOf(local, remote)) {
     const untouched = local[key] === base[key] || (key === 'program' && (!local.program || (first && !!remote.program)))
-    const value = untouched ? remote[key] : local[key]
+    const both = key === 'likes' && local[key] !== undefined && remote[key] !== undefined && local[key] !== remote[key]
+    const value = both ? mergeLikes(base[key], local[key], remote[key]) : untouched ? remote[key] : local[key]
     if (value !== undefined) merged[key] = value
   }
   return merged

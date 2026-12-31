@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exercise, exercises, gears, groups, muscleName, muscles, similar, weightsFor } from '../data'
+import { barFor, exercise, exercises, gears, groups, muscleName, muscles, poster, sexFor, similar, weightsFor } from '../data'
 import { inGroup, search, trains } from '../data/search'
 import { programs, readyDays, toItems } from '../data/programs'
 import { startOfWeek, weekRange } from './dates'
@@ -7,6 +7,7 @@ import { clock, load, setsText, spent } from './format'
 import { load as fetchAll, merge, reconcile, save, type Cloud, type Kind } from './cloud'
 import { bestValue, changeRecord, latestWins, muscleWork, trend, volume, weeks, wins } from './history'
 import { fromPreset, inWeekOrder, minutes, moveItem, toggleDay, workoutOn } from './program'
+import { loading, warmUp } from './plates'
 import * as S from './session'
 import type { History, Workout, WorkoutRecord } from './types'
 
@@ -61,6 +62,28 @@ describe('workout', () => {
     const harder = { ...workout, items: [{ ...workout.items[0], reps: 12 }] }
     expect(S.begin(harder, past, T).reps).toBe(12)
   })
+  it('advises the weight for today', () => {
+    const items = [{ ex: 'barbell-bench-press', sets: 3, reps: 8, rest: 90 }]
+    const after = (sets: [number, number][], ago = 3, ex = 'barbell-bench-press') => {
+      const history: History = [{ id: T - ago * day, title: '', seconds: 60, done: [{ ex, sets }] }]
+      return S.advise(S.begin({ ...workout, items: [{ ...items[0], ex }] }, history, T), history, T)
+    }
+    expect(after([[80, 8], [80, 9], [80, 8]])).toEqual({ kind: 'more', kg: 82.5 })
+    expect(after([[80, 8], [80, 7], [80, 6]])).toEqual({ kind: 'same', kg: 80, reps: 8 })
+    // From 8 to 9 kg is an eighth more: first two extra reps.
+    expect(after([[8, 8], [8, 8], [8, 8]], 3, 'dumbbell-hammer-curl')).toEqual({ kind: 'reps', kg: 8, reps: 10 })
+    expect(after([[8, 10], [8, 10], [8, 10]], 3, 'dumbbell-hammer-curl')).toEqual({ kind: 'more', kg: 9 })
+    // No advice: too few sets, a ladder of weights, a long break, no weight, no history.
+    expect(after([[80, 8], [80, 8]])).toBeNull()
+    expect(after([[60, 8], [70, 8], [80, 8]])).toBeNull()
+    expect(after([[80, 8], [80, 8], [80, 8]], 30)).toBeNull()
+    expect(after([[0, 12], [0, 12], [0, 12]], 3, 'push-up')).toBeNull()
+    expect(S.advise(S.begin({ ...workout, items }, [], T), [], T)).toBeNull()
+    // Only before the first set.
+    const history: History = [{ id: T - day, title: '', seconds: 60, done: [{ ex: items[0].ex, sets: [[80, 8], [80, 8], [80, 8]] }] }]
+    expect(S.advise(S.logSet(S.begin({ ...workout, items }, history, T), history, T), history, T)).toBeNull()
+  })
+
   it('follows the weights of the previous workout step by step, weight and reps together', () => {
     const steps: History = [{ id: T - day, title: '', seconds: 1, done: [{ ex: 'barbell-bench-press', sets: [[50, 10], [60, 8], [70, 5]] }] }]
     const s = S.begin({ ...workout, items: [{ ...workout.items[0], sets: 3 }] }, steps, T)
@@ -319,6 +342,14 @@ describe('cloud copy', () => {
   it('the saved program wins on a new phone', () => {
     expect(merge({}, { program: 'preset', h_2: 'b' }, { program: 'saved', h_1: 'a' })).toEqual({ program: 'saved', h_1: 'a', h_2: 'b' })
   })
+  it('joins favourites from two devices', () => {
+    const likes = (...ids: string[]) => ({ likes: JSON.stringify(ids) })
+    // The phone removed a and added c, the other device added d.
+    expect(merge(likes('a', 'b'), likes('c', 'b'), likes('d', 'a', 'b'))).toEqual(likes('c', 'b', 'd'))
+    expect(merge({}, likes('a'), likes('b'))).toEqual(likes('a', 'b'))
+    expect(merge({}, {}, likes('b'))).toEqual(likes('b'))
+    expect(merge(likes('a'), likes(), likes('a'))).toEqual(likes())
+  })
   it('writes a broken entry again and leaves a newer one alone', () => {
     const kind = (_: string, value: string): Kind => (value === 'half' ? 'broken' : value === 'v2' ? 'foreign' : 'good')
     const mine = { program: 'p', h_1: 'a' }
@@ -336,4 +367,36 @@ describe('cloud copy', () => {
     await save(cloud, long, { program: 'short' })
     expect([...data]).toEqual([['program', '1~short']])
   })
+})
+
+describe('bar and plates', () => {
+  it('splits the weight between the sides', () => {
+    expect(loading(80, 20)).toEqual({ side: [20, 10], rest: 0 })
+    expect(loading(62.5, 20)).toEqual({ side: [20, 1.25], rest: 0 })
+    expect(loading(140, 20)).toEqual({ side: [20, 20, 20], rest: 0 })
+    expect(loading(20, 20)).toEqual({ side: [], rest: 0 })
+    expect(loading(61, 20)).toEqual({ side: [20], rest: 1 })
+    expect(loading(15, 20)).toEqual({ side: [], rest: -5 })
+  })
+  it('leads up to the working weight', () => {
+    expect(warmUp(80, 20)).toEqual([[20, 10], [40, 8], [60, 5]])
+    expect(warmUp(100, 20)).toEqual([[20, 10], [50, 8], [75, 5], [90, 2]])
+    expect(warmUp(30, 20)).toEqual([[20, 10], [22.5, 5]])
+    expect(warmUp(25, 20)).toEqual([])
+    for (let kg = 20; kg <= 300; kg += 2.5) {
+      const kilos = warmUp(kg, 20).map(([weight]) => weight)
+      expect(kilos).toEqual([...new Set(kilos)].sort((a, b) => a - b))
+      for (const weight of kilos) expect(loading(weight, 20).rest).toBe(0)
+    }
+  })
+  it('knows which exercises have a bar with two sides', () => {
+    expect(['barbell-squat', 'ez-bar-preacher-curl', 'trap-bar-deadlift', 'landmine-press', 'lat-pulldown', 'overhead-hold-with-load'].map(barFor)).toEqual([20, 10, 25, null, null, null])
+  })
+})
+
+it('falls back to the male figure where there is no female one', () => {
+  expect(sexFor('windshield-wipers', 'female')).toBe('male')
+  expect(poster('windshield-wipers', 'female')).toBe('./posters/windshield-wipers.webp')
+  expect(poster('body', 'female')).toBe('./posters/female/body.webp')
+  expect(sexFor('barbell-squat', 'female')).toBe('female')
 })

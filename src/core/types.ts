@@ -58,5 +58,7 @@ export interface WorkoutRecord {
   done: { ex: string; sets: DoneSet[] }[]
 }
 
+export type Sex = 'male' | 'female'
+
 /** From old records to new ones. */
 export type History = WorkoutRecord[]

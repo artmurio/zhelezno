@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useHistory } from '../core/store'
+import { toggleLike, useHistory, useLikes } from '../core/store'
 import { entries } from '../core/history'
 import { exercise, muscleName } from '../data'
 import { back, go } from '../router'
@@ -11,6 +11,7 @@ export function Exercise({ id }: { id: string }) {
   const e = exercise(id)
   const practised = entries(useHistory(), id).length > 0
   const [mistake, setMistake] = useState<(typeof e.mistakes)[number] | null>(null)
+  const liked = useLikes().includes(id)
   const [adding, setAdding] = useState(false)
   const [muscle, setMuscle] = useState(0)
   const top = useRef<HTMLElement>(null)
@@ -23,6 +24,9 @@ export function Exercise({ id }: { id: string }) {
           </button>
           <button className="pill" onClick={() => setAdding(true)}>
             Добавить в тренировку
+          </button>
+          <button className="round like" onClick={() => toggleLike(id)} aria-pressed={liked} aria-label="В избранное">
+            <Icon name="heart" />
           </button>
         </div>
         <div className="stage">

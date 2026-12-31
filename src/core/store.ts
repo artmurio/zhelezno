@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { knownExercise } from '../data'
 import { prefix } from './launch'
-import type { History, Program, Session } from './types'
+import type { History, Program, Session, Sex } from './types'
 
 const version = 1
 /** What the phone and the cloud had in common after the last sync. */
@@ -78,6 +78,15 @@ export const programStore = saved<Program | null>('program', null, isProgram)
 export const historyStore = saved<History>('history', [], isHistory)
 export const sessionStore = saved<Session | null>('session', null, isSession)
 
+export const isSex = (v: unknown): v is Sex => v === 'male' || v === 'female'
+export const isLikes = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => typeof id === 'string')
+/** Which figure shows the exercises. `null` means it was never picked. */
+export const sexStore = saved<Sex | null>('sex', null, isSex)
+/** Favourite exercises, the latest first. `null` means there never were any. */
+export const likesStore = saved<string[] | null>('likes', null, isLikes)
+/** Bars that differ from the usual one, by exercise. Depends on the gym, so it stays on the phone. */
+export const barsStore = saved<Record<string, number>>('bars', {}, (v): v is Record<string, number> => obj(v) && Object.values(v).every(Number.isFinite))
+
 type Store<T> = { get: () => T; subscribe: (listener: () => void) => () => void }
 const use = <T>(store: Store<T>) => useSyncExternalStore(store.subscribe, store.get)
 
@@ -85,3 +94,11 @@ export const useProgram = () => use(programStore) ?? []
 export const useHasProgram = () => use(programStore) !== null
 export const useHistory = () => use(historyStore)
 export const useSession = () => use(sessionStore)
+export const useSex = () => use(sexStore) ?? 'male'
+const none: string[] = []
+export const useLikes = () => use(likesStore) ?? none
+export const useBars = () => use(barsStore)
+export function toggleLike(id: string) {
+  const likes = likesStore.get() ?? none
+  likesStore.set(likes.includes(id) ? likes.filter((like) => like !== id) : [id, ...likes])
+}

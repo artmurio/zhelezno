@@ -305,3 +305,26 @@ main>.top:has(>.round+.pill){padding:0}
 .load dd{color:var(--dim)}
 .load dd.n{color:var(--ink);letter-spacing:-.01em}
 .pan>.what{margin-top:12px;min-height:42px}
+.name .adv{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin-top:6px;font-size:15px;white-space:nowrap;line-height:1.3;color:var(--dim)}
+.adv .pill{color:var(--act)}
+/* plates and warm-up under the weight wheel */
+.plates{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;white-space:nowrap}
+.disks{display:flex;gap:4px;overflow:hidden}
+.disks b{min-width:38px;padding:0 6px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--soft);font-size:15px}
+.bar{display:flex;align-items:center;gap:6px;padding:4px 4px 16px;color:var(--dim)}
+.bar span{margin-right:auto}
+.bar button{position:relative;min-width:44px;height:36px;border-radius:12px;background:var(--soft);text-align:center;font-size:14px;font-weight:500;color:var(--dim)}
+.bar button::after{content:"";position:absolute;inset:-4px 0}
+.bar [aria-pressed=true]{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.warm{padding:0 4px 6px}
+.warm ul{list-style:none;padding:0;margin-top:4px}
+.warm li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.warm li:first-child{border:0}
+.warm li span{color:var(--dim)}
+/* favourites and the figure */
+.top>.pill:has(+.like){margin-left:auto}
+.like[aria-pressed=true] svg{color:var(--acc);fill:var(--acc)}
+.sex{position:absolute;left:10px;bottom:10px;z-index:1;display:flex;padding:3px;border-radius:20px;background:var(--card);box-shadow:var(--sh)}
+.sex button{position:relative;width:38px;height:34px;border-radius:17px;text-align:center;font-size:14px;font-weight:500;color:var(--dim)}
+.sex button::after{content:"";position:absolute;inset:-5px 0}
+.sex [aria-pressed=true]{background:var(--line);color:var(--ink)}

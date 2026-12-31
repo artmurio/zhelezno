@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
-import { exercise, firstWeight, isCardio, weightsFor } from '../data'
+import { useEffect, useRef, useState } from 'react'
+import { barFor, exercise, firstWeight, isCardio, weightsFor } from '../data'
 import { clock, num } from '../core/format'
 import type { DoneSet } from '../core/types'
+import { Plates } from './Plates'
 import { Sheet } from './Sheet'
 
 const row = 44
@@ -41,16 +42,20 @@ interface Props {
   title: string
   kg: number | null
   reps: number
+  /** The set is still ahead: show the plates for it. `first` adds the warm-up. */
+  ahead?: 'first' | 'later'
   onDone: (set: DoneSet) => void
   onDelete?: () => void
   onClose: () => void
 }
 
 /** Picking weight and reps with a wheel. */
-export function Wheel({ ex, title, kg, reps, onDone, onDelete, onClose }: Props) {
+export function Wheel({ ex, title, kg, reps, ahead, onDone, onDelete, onClose }: Props) {
   const e = exercise(ex)
   const start = kg ?? firstWeight(e)
   const picked = useRef<DoneSet>([start, reps])
+  const [weight, setWeight] = useState(start)
+  const plates = ahead && barFor(ex) !== null
   const weights = weightsFor(e, start)
   const amounts = e.unit === 'sec' ? Array.from({ length: isCardio(e) ? 180 : 60 }, (_, i) => e.step * (i + 1)).concat(reps % e.step ? reps : []).sort((a, b) => a - b) : Array.from({ length: 100 }, (_, i) => i + 1)
   const columns = [
@@ -68,12 +73,22 @@ export function Wheel({ ex, title, kg, reps, onDone, onDelete, onClose }: Props)
       </div>
       <div className="wheels" style={grid}>
         {columns.map(({ at, ...column }) => (
-          <Column key={at} {...column} onChange={(value) => (picked.current[at] = value)} />
+          <Column
+            key={at}
+            {...column}
+            onChange={(value) => {
+              picked.current[at] = value
+              if (!at) setWeight(value)
+            }}
+          />
         ))}
       </div>
-      <button className="btn" onClick={() => onDone([...picked.current])}>
-        Готово
-      </button>
+      {plates && <Plates ex={ex} kg={weight} warm={ahead === 'first'} />}
+      <div className={plates ? 'stick' : ''}>
+        <button className="btn" onClick={() => onDone([...picked.current])}>
+          Готово
+        </button>
+      </div>
       {onDelete && (
         <button className="btn gr danger" onClick={onDelete}>
           Удалить подход

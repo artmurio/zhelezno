@@ -15,7 +15,7 @@ interface Props {
 /** A live figure: one finger turns it, two zoom, a tap shows a muscle. A picture stands in until 3D loads. */
 export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
   const e = exercise(id)
-  const { box, current, state, retry } = useModel({
+  const { box, current, state, sex, retry } = useModel({
     id,
     label: `${e.name} в 3D. Потяни, чтобы повернуть, нажми на мышцу, чтобы узнать название.`,
     opacity: e.muscles.map((m) => m.share),
@@ -41,7 +41,7 @@ export function Figure({ id, mistake = null, muscle, onMuscle }: Props) {
   return (
     // The mouse wheel scrolls the page and never reaches the figure.
     <div className="figure" ref={box} onWheelCapture={(event) => event.stopPropagation()}>
-      {state !== 'ready' && <img key={id} src={poster(id)} alt="" />}
+      {state !== 'ready' && <img key={id} src={poster(id, sex)} alt="" />}
       {!!muscle && !mistake && (
         <p className="what" role="status">
           {muscleName(e.muscles[muscle - 1].name)}

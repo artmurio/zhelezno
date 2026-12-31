@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLikes } from '../core/store'
 import { exercise, exercises, groups, isCardio, similar } from '../data'
 import { inGroup, search } from '../data/search'
 import { exercisesText } from '../core/format'
@@ -25,12 +26,13 @@ export function Picker({ title, like, suits = [], taken, onPick, onClose }: Prop
   const [group, setGroup] = useState(first)
   const [gear, setGear] = useState('')
   const typed = !!query.trim()
+  const likes = useLikes()
   const from = !typed && like && group === 'Похожие' ? similar(like) : exercises
   const found = search(query, from).filter(
     (e) =>
       !taken.includes(e.id) &&
       (!gear || e.gear === gear) &&
-      (typed || (group === 'Подходящие' ? suits.includes(e.muscles[0].name) && !isCardio(e) : inGroup(e, group))),
+      (typed || (group === 'Подходящие' ? suits.includes(e.muscles[0].name) && !isCardio(e) : group === 'Избранное' ? likes.includes(e.id) : inGroup(e, group))),
   )
   return (
     <Sheet label={title} onClose={onClose}>
@@ -39,7 +41,7 @@ export function Picker({ title, like, suits = [], taken, onPick, onClose }: Prop
       <input className="search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Название или мышца" aria-label="Поиск упражнения" enterKeyHint="search" />
       {!typed && (
         <div className="chips" role="group" aria-label="Мышцы">
-          {[...new Set([first, 'Все']), ...groups.map((g) => g.title)].map((name) => (
+          {[...new Set([first, 'Все', ...(likes.length ? ['Избранное'] : [])]), ...groups.map((g) => g.title)].map((name) => (
             <button key={name} aria-pressed={name === group} onClick={() => setGroup(name)}>
               {name}
             </button>

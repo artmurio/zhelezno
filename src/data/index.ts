@@ -1,5 +1,6 @@
 import catalog from './catalog.json'
 import guides from './guides.tsv?raw'
+import type { Sex } from '../core/types'
 
 export type Unit = 'kg' | 'reps' | 'sec'
 
@@ -18,6 +19,8 @@ export interface Exercise {
   mistakes: { id: string; label: string; region: string }[]
   setup: string[]
   cues: string[]
+  /** There is no female figure for it. */
+  maleOnly?: boolean
 }
 
 const texts = new Map(
@@ -46,7 +49,16 @@ export function exercise(id: string): Exercise {
   return found
 }
 
-export const poster = (id: string) => `./posters/${id}.webp`
+/** Exercises without a female figure show the male one. */
+export const sexFor = (id: string, sex: Sex): Sex => (byId.get(id)?.maleOnly ? 'male' : sex)
+export const poster = (id: string, sex: Sex) => `./posters/${sexFor(id, sex) === 'female' ? 'female/' : ''}${id}.webp`
+
+/** The usual weight of the bar, or null if plates do not go on both sides of it. */
+export function barFor(id: string) {
+  const e = exercise(id)
+  if (e.gear !== 'Barbell' || e.unit !== 'kg' || /landmine|meadows/.test(id)) return null
+  return /^ez-bar|cambered/.test(id) ? 10 : /^trap-bar/.test(id) ? 25 : 20
+}
 
 const muscleNames: Record<string, string> = {
   Abductors: 'Отводящие мышцы',

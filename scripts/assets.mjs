@@ -1,6 +1,6 @@
 // Builds the catalog and copies 3D files only for the exercises in src/data/exercises.tsv.
 //   node scripts/assets.mjs <catalog.json> <data folder>
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
@@ -11,19 +11,26 @@ const rows = (file) => readFileSync(join(root, file), 'utf8').trim().split('\n')
 const mistakes = new Map(rows('scripts/mistakes.tsv'))
 const upstream = new Map(JSON.parse(readFileSync(catalogFile, 'utf8')).map((e) => [e.id, e]))
 const target = join(root, 'public/data')
-const files = new Set(['skins/male.jpg'])
+const files = new Set(['skins/male.jpg', 'skins/female.jpg'])
 
-const catalog = rows('src/data/exercises.tsv').map(([id, name, unit, step, hands, gear]) => {
-  const e = upstream.get(id)
-  if (!e) throw new Error(`No such exercise: ${id}`)
-  const clip = readFileSync(join(source, 'clips', `${id}-male.bin`))
+function addClip(id, sex) {
+  const name = `clips/${id}-${sex}.bin`
+  const clip = readFileSync(join(source, name))
   const header = JSON.parse(clip.subarray(8, clip.readUInt32LE(4)).toString().replace(/\0+$/, ''))
-  files.add(`clips/${id}-male.bin`)
+  files.add(name)
   for (const type of ['json', 'bin']) {
     files.add(`rigs/${header.rig}.${type}`)
     const things = [header.prop, header.stationary, ...(header.pieces ?? []).map(([piece]) => piece), ...(header.rigid ?? [])]
     for (const thing of things) if (thing) files.add(`equipment/${thing}.${type}`)
   }
+}
+
+const catalog = rows('src/data/exercises.tsv').map(([id, name, unit, step, hands, gear]) => {
+  const e = upstream.get(id)
+  if (!e) throw new Error(`No such exercise: ${id}`)
+  addClip(id, 'male')
+  const maleOnly = !existsSync(join(source, `clips/${id}-female.bin`))
+  if (!maleOnly) addClip(id, 'female')
   return {
     id,
     name,
@@ -32,6 +39,7 @@ const catalog = rows('src/data/exercises.tsv').map(([id, name, unit, step, hands
     hands: Number(hands ?? 1),
     // The source catalog sometimes has the wrong equipment.
     gear: gear ?? e.gear,
+    ...(maleOnly && { maleOnly }),
     frames: e.frames,
     muscles: e.muscles,
     mistakes: e.mistakes.map((m) => {

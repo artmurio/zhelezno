@@ -27,12 +27,12 @@ A push to `main` publishes the app to GitHub Pages.
 - `bot`: texts for the bot.
 
 To add an exercise, add a line to `src/data/exercises.tsv`, run
-`node scripts/assets.mjs <catalog.json> <data folder>` on the set from [gymapp](https://github.com/gaurav4123/gymapp), then `npm run posters`. The same script rebuilds the muscle map (`scripts/body.mjs`), which joins the muscles marked in all the exercises.
+`node scripts/assets.mjs <catalog.json> <data folder>` on the set from [gymapp](https://github.com/gaurav4123/gymapp) with the female files of TalktoFit added, then `npm run posters`. The same script rebuilds the muscle map (`scripts/body.mjs`), which joins the muscles marked in all the exercises.
 
 ## Credits
 
 3D models and the code that shows them come from [TalktoFit](https://github.com/cihataykas/talktofit-3d-exercises), machines from [gym3d](https://github.com/devteamdrew/gym3d), some of the technique notes from [gymapp](https://github.com/gaurav4123/gymapp). All under MIT, licence texts are in `public/licenses`.
 
-Exercise models are from TalktoFit commit `61230a8` (28 December 2026). `windshield-wipers` is not in that set, it comes from gymapp.
+Exercise models are from TalktoFit commit `61230a8` (28 December 2026). `windshield-wipers` is not in that set, it comes from gymapp and has only the male figure.
 
 The app gives general information and does not replace a doctor or a coach.

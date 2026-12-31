@@ -4,8 +4,9 @@ import { clock, num, plural, round, setsText, spent } from '../core/format'
 import { dayMonth } from '../core/dates'
 import { lastSets } from '../core/history'
 import { fresh, setsIn } from '../core/program'
-import { doneSets, elapsed, fill, holdLeft, isBegun, isForgotten, isFull, isNew, nextOpen, restLeft } from '../core/session'
+import { advise, doneSets, elapsed, fill, holdLeft, isBegun, isForgotten, isFull, isNew, nextOpen, restLeft } from '../core/session'
 import { useHistory, useSession } from '../core/store'
+import type { Advice } from '../core/session'
 import type { DoneSet, Session } from '../core/types'
 import { exercise, firstWeight } from '../data'
 import { go } from '../router'
@@ -136,6 +137,33 @@ function Hold({ session }: { session: Session }) {
   )
 }
 
+/** Advice on today's weight. The line stays after a tap, so the screen does not jump. */
+function Advise({ advice, kg, onTake }: { advice: Advice; kg: number | null; onTake: (kg: number) => void }) {
+  if (advice.kind === 'same')
+    return (
+      <p className="adv">
+        Добери по {advice.reps} {plural(advice.reps, 'повтору', 'повтора', 'повторов')} с {num(advice.kg)} кг
+      </p>
+    )
+  if (advice.kind === 'reps')
+    return (
+      <p className="adv">
+        Дойди до {advice.reps} {plural(advice.reps, 'повтора', 'повторов', 'повторов')} с {num(advice.kg)} кг
+      </p>
+    )
+  const taken = kg !== null && kg >= advice.kg
+  return (
+    <div className="adv">
+      <span>{taken ? 'Вес больше, чем в прошлый раз' : 'Пора добавить вес'}</span>
+      {!taken && (
+        <button className="pill" onClick={() => onTake(advice.kg)}>
+          Поставить {num(advice.kg)} кг
+        </button>
+      )}
+    </div>
+  )
+}
+
 type Open = { kind: 'next' } | { kind: 'set'; at: number; k: number } | { kind: 'list' } | { kind: 'end' } | { kind: 'add' } | { kind: 'swap'; at: number } | null
 
 export function Train() {
@@ -160,6 +188,7 @@ export function Train() {
   const before = last[Math.min(done.length, last.length - 1)] as DoneSet | undefined
   const target = kg === null ? 'выбери вес' : setLong(item.ex, [kg, reps])
   const begun = isBegun(shown)
+  const advice = restEnd || hold ? null : advise(session, history, Date.now())
 
   const status = restEnd
     ? hop
@@ -223,6 +252,7 @@ export function Train() {
             </>
           )}
         </p>
+        {advice && <Advise advice={advice} kg={kg} onTake={(kg) => act.setNext(at, kg, reps)} />}
       </div>
       <div className="sets">
         {Array.from({ length: Math.max(item.sets, done.length) }, (_, k) =>
@@ -303,6 +333,7 @@ export function Train() {
           title={`Подход ${done.length + 1}`}
           kg={kg}
           reps={reps}
+          ahead={done.length ? 'later' : 'first'}
           onClose={close}
           onDone={([kg, reps]) => {
             act.setNext(at, kg, reps)

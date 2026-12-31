@@ -1,7 +1,7 @@
 import { fromItems, load, reconcile, save, toItems, type Cloud, type Items, type Kind } from './core/cloud'
-import { historyStore, isHistory, isProgram, programStore, syncedKey } from './core/store'
+import { historyStore, isHistory, isLikes, isProgram, isSex, likesStore, programStore, sexStore, syncedKey } from './core/store'
 
-const local = () => toItems(programStore.get(), historyStore.get())
+const local = () => toItems({ program: programStore.get(), history: historyStore.get(), sex: sexStore.get(), likes: likesStore.get() })
 
 const readBase = (): Items => {
   try {
@@ -22,7 +22,8 @@ const writeBase = (items: Items) => {
 const kind = (key: string, value: string): Kind => {
   try {
     const data: unknown = JSON.parse(value)
-    return (key === 'program' ? isProgram(data) : isHistory([data])) ? 'good' : 'foreign'
+    const valid = key === 'program' ? isProgram(data) : key === 'sex' ? isSex(data) : key === 'likes' ? isLikes(data) : isHistory([data])
+    return valid ? 'good' : 'foreign'
   } catch {
     return 'broken'
   }
@@ -38,9 +39,11 @@ async function exchange(cloud: Cloud) {
   }
   const mine = local()
   const { merged, before } = reconcile(base, mine, remote, kind)
-  const { program, history } = fromItems(merged)
+  const { program, history, sex, likes } = fromItems(merged)
   if (program && merged.program !== mine.program) programStore.set(program)
   if (JSON.stringify(history) !== JSON.stringify(historyStore.get())) historyStore.set(history)
+  if (merged.sex !== mine.sex) sexStore.set(sex)
+  if (merged.likes !== mine.likes) likesStore.set(likes)
   await save(cloud, before, merged)
   writeBase(merged)
 }
@@ -62,6 +65,8 @@ export function startSync(cloud: Cloud): Promise<void> {
   const first = next()
   programStore.subscribe(later)
   historyStore.subscribe(later)
+  sexStore.subscribe(later)
+  likesStore.subscribe(later)
   addEventListener('online', later)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' || timer) void next()

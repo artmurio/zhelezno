@@ -17,7 +17,7 @@ const front = { back: false }
 /** The muscle map: a finger turns it sideways, a tap picks a muscle. */
 export function Body({ levels, side = front, onMuscle }: Props) {
   const shades = muscles.map((name) => levels[name] ?? 0)
-  const { box, current, state, retry } = useModel({
+  const { box, current, state, sex, retry } = useModel({
     id: 'body',
     label: 'Карта мышц в 3D. Потяни вбок, чтобы повернуть, нажми на мышцу, чтобы выбрать.',
     opacity: shades,
@@ -35,7 +35,7 @@ export function Body({ levels, side = front, onMuscle }: Props) {
 
   return (
     <div className="figure map" ref={box} onWheelCapture={(event) => event.stopPropagation()}>
-      {state !== 'ready' && <img src={poster('body')} alt="" />}
+      {state !== 'ready' && <img src={poster('body', sex)} alt="" />}
       {state === 'ready' && (
         <button className="round flip" onClick={() => current.current?.turn()} aria-label="Повернуть другой стороной">
           <Icon name="turn" />

@@ -3,7 +3,7 @@ import { editRecord, removeRecord } from '../actions'
 import { longDate } from '../core/dates'
 import { clock, kilos, plural } from '../core/format'
 import { setCount, volume, wins } from '../core/history'
-import { useHistory } from '../core/store'
+import { useHistory, useSex } from '../core/store'
 import type { WorkoutRecord } from '../core/types'
 import { exercise, poster } from '../data'
 import { back } from '../router'
@@ -16,6 +16,7 @@ import { setLong, setShort, unitText, valueText } from '../ui/words'
 /** The result right after a workout, and any older record. */
 export function Record({ record }: { record: WorkoutRecord }) {
   const history = useHistory()
+  const sex = useSex()
   const [removing, setRemoving] = useState(false)
   const [open, setOpen] = useState<{ at: number; k: number } | null>(null)
   const list = open && record.done[open.at]?.sets
@@ -48,7 +49,7 @@ export function Record({ record }: { record: WorkoutRecord }) {
                 стало
               </div>
             </div>
-            <img src={poster(ex)} alt="" />
+            <img src={poster(ex, sex)} alt="" />
           </section>
         ))}
         <div className="stats">
